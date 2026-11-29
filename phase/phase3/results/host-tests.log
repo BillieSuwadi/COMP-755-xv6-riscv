@@ -1,0 +1,52 @@
+test_trace_lifecycle_api_and_overflow (test_phase2.Phase2Integration.test_trace_lifecycle_api_and_overflow) ... ok
+test_hand_checked_lifecycle (test_phase2.TraceFormatTests.test_hand_checked_lifecycle) ... ok
+test_rejects_broken_state_chain (test_phase2.TraceFormatTests.test_rejects_broken_state_chain) ... ok
+test_rejects_missing_exit (test_phase2.TraceFormatTests.test_rejects_missing_exit) ... ok
+test_rejects_missing_expected_worker (test_phase2.TraceFormatTests.test_rejects_missing_expected_worker) ... ok
+test_rejects_overflow_as_normal_result (test_phase2.TraceFormatTests.test_rejects_overflow_as_normal_result) ... ok
+test_rejects_sequence_gap (test_phase2.TraceFormatTests.test_rejects_sequence_gap) ... ok
+test_rejects_time_reversal (test_phase2.TraceFormatTests.test_rejects_time_reversal) ... ok
+test_duplicate_json_fields_rejected (test_phase3.DatasetTests.test_duplicate_json_fields_rejected) ... ok
+test_embedded_console_marker_does_not_hide_trailing_csv (test_phase3.DatasetTests.test_embedded_console_marker_does_not_hide_trailing_csv) ... ok
+test_malformed_csv_columns_rejected (test_phase3.DatasetTests.test_malformed_csv_columns_rejected) ... ok
+test_missing_entire_worker_rejected_by_independent_manifest (test_phase3.DatasetTests.test_missing_entire_worker_rejected_by_independent_manifest) ... ok
+test_nonfinite_json_numbers_rejected (test_phase3.DatasetTests.test_nonfinite_json_numbers_rejected) ... ok
+test_unterminated_csv_quote_rejected (test_phase3.DatasetTests.test_unterminated_csv_quote_rejected) ... ok
+test_immediate_run_and_same_tick (test_phase3.MetricTests.test_immediate_run_and_same_tick) ... ok
+test_incomplete_process_rejected (test_phase3.MetricTests.test_incomplete_process_rejected) ... ok
+test_long_wait_threshold_is_explicit (test_phase3.MetricTests.test_long_wait_threshold_is_explicit) ... ok
+test_overflow_rejected (test_phase3.MetricTests.test_overflow_rejected) ... ok
+test_overlapping_process_shares_fairness_and_throughput (test_phase3.MetricTests.test_overlapping_process_shares_fairness_and_throughput) ... ok
+test_preemption_sleep_waiting_and_setup (test_phase3.MetricTests.test_preemption_sleep_waiting_and_setup) ... ok
+test_unobserved_worker_rejected (test_phase3.MetricTests.test_unobserved_worker_rejected) ... ok
+test_worker_population_excludes_other_complete_targets (test_phase3.MetricTests.test_worker_population_excludes_other_complete_targets) ... ok
+test_zero_duration_has_no_nan_or_infinite_share (test_phase3.MetricTests.test_zero_duration_has_no_nan_or_infinite_share) ... ok
+test_archived_dataset_analysis_and_timeline (test_phase3.Phase3CLI.test_archived_dataset_analysis_and_timeline) ... ok
+test_corrupt_dataset_does_not_publish_metrics (test_phase3.Phase3CLI.test_corrupt_dataset_does_not_publish_metrics) ... ok
+test_late_plot_failure_does_not_publish_metrics (test_phase3.Phase3CLI.test_late_plot_failure_does_not_publish_metrics) ... Run directory: /tmp/tmpuso7eyra/20261117T014446Z-a900c861
+pilot: 2 complete targets; state partition verified
+cpu-1: 4 complete targets; state partition verified
+cpu-2: 4 complete targets; state partition verified
+cpu-3: 4 complete targets; state partition verified
+sleep-1: 4 complete targets; state partition verified
+sleep-2: 4 complete targets; state partition verified
+sleep-3: 4 complete targets; state partition verified
+mixed-1: 5 complete targets; state partition verified
+mixed-2: 5 complete targets; state partition verified
+mixed-3: 5 complete targets; state partition verified
+ok
+test_failed_command_preserves_exit_code_and_log (test_phase_runners.PhaseRunnerTests.test_failed_command_preserves_exit_code_and_log) ... Run directory: /tmp/tmprynl9wdm/20261117T014446Z-d14d6ff2
+ok
+test_invalid_config_rejected_before_build (test_phase_runners.PhaseRunnerTests.test_invalid_config_rejected_before_build) ... ok
+test_rejects_consistently_wrong_computation (test_phase_runners.PhaseRunnerTests.test_rejects_consistently_wrong_computation) ... ok
+test_rejects_impossible_worker_duration (test_phase_runners.PhaseRunnerTests.test_rejects_impossible_worker_duration) ... ok
+test_timeout_preserves_evidence (test_phase_runners.PhaseRunnerTests.test_timeout_preserves_evidence) ... Run directory: /tmp/tmpjyny4pty/20261117T014446Z-fff5a0ff
+ok
+test_upstream_failure_archives_full_guest_output (test_phase_runners.PhaseRunnerTests.test_upstream_failure_archives_full_guest_output) ... Run directory: /tmp/tmp9ow19ywi/runs/20261117T014446Z-f36bf208
+ok
+test_workloads_repeat_and_preserve_evidence (test_phase_runners.PhaseRunnerTests.test_workloads_repeat_and_preserve_evidence) ... ok
+
+----------------------------------------------------------------------
+Ran 33 tests in 18.192s
+
+OK

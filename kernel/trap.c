@@ -168,7 +168,7 @@ clockintr()
 {
   if (cpuid() == 0) {
     acquire(&tickslock);
-    ticks++;
+    __atomic_add_fetch(&ticks, 1, __ATOMIC_RELAXED);
     wakeup(&ticks);
     release(&tickslock);
   }

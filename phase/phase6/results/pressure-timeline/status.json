@@ -1,0 +1,10 @@
+{
+  "mode": "ollama",
+  "model": "deepseek-r1:70b",
+  "endpoint": "http://127.0.0.1:11434",
+  "status": "citations_passed",
+  "runner_sha256": "4b8183cd6fef05e709e6873850b8dfb945045cd4da94e5b4ff52bb2217345c1c",
+  "tasks": [
+    "timeline"
+  ]
+}

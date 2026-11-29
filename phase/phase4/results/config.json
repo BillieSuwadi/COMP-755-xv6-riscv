@@ -1,0 +1,73 @@
+{
+  "cpus": 1,
+  "capacity": 8192,
+  "repetitions": 3,
+  "ready_wait_threshold_time": 2000000,
+  "cases": [
+    {
+      "name": "equal",
+      "mode": "cpu",
+      "workers": 3,
+      "rounds": 100,
+      "work": 2000000,
+      "sleep_ticks": 0,
+      "priorities": [
+        16,
+        16,
+        16
+      ]
+    },
+    {
+      "name": "cpu",
+      "mode": "cpu",
+      "workers": 3,
+      "rounds": 100,
+      "work": 2000000,
+      "sleep_ticks": 0,
+      "priorities": [
+        4,
+        16,
+        28
+      ]
+    },
+    {
+      "name": "sleep",
+      "mode": "sleep",
+      "workers": 3,
+      "rounds": 10,
+      "work": 200000,
+      "sleep_ticks": 2,
+      "priorities": [
+        4,
+        16,
+        28
+      ]
+    },
+    {
+      "name": "mixed",
+      "mode": "mixed",
+      "workers": 4,
+      "rounds": 20,
+      "work": 10000000,
+      "sleep_ticks": 2,
+      "priorities": [
+        4,
+        4,
+        24,
+        24
+      ]
+    },
+    {
+      "name": "pressure",
+      "mode": "cpu",
+      "workers": 2,
+      "rounds": 240,
+      "work": 2000000,
+      "sleep_ticks": 0,
+      "priorities": [
+        0,
+        31
+      ]
+    }
+  ]
+}

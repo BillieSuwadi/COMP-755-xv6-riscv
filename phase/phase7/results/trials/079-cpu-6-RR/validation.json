@@ -1,0 +1,36 @@
+{
+  "complete": true,
+  "event_count": 87,
+  "event_counts": {
+    "ATTACH": 1,
+    "CREATE": 4,
+    "READY": 4,
+    "SLEEP": 12,
+    "RUN": 32,
+    "WAKE": 12,
+    "PRIORITY": 2,
+    "PREEMPT": 16,
+    "EXIT": 4
+  },
+  "completed_pids": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "final_states": {
+    "3": "RUNNING",
+    "4": "ZOMBIE",
+    "5": "ZOMBIE",
+    "6": "ZOMBIE",
+    "7": "ZOMBIE"
+  },
+  "owner": 3,
+  "dropped": 0,
+  "command_pid": 4,
+  "workload_pids": [
+    5,
+    6,
+    7
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "model": "deepseek-r1:70b",
+  "messages": [
+    {
+      "role": "user",
+      "content": "你是操作系统课程的实验分析助手。用中文作答，每题解释约三句。使用 JSON 对象 {\"answers\":[{\"id\":\"题目ID\",\"explanation\":\"解释\",\"citations\":[{\"fact_id\":\"证据编号\",\"value\":原数值}]}]}。本次回答 1 道题。每题 citations 必须包括本题每一条标记为必引的证据，value 按原数值填写。正文使用证据编号或正确的变化方向。复核全部题目和必引条目后提交。区分观测、机制解释和待验证假设，遇到证据不足时写明。\n\n实验 CPUS=1，每场景每策略 6 次。\n同场景同轮次配对，依次启动 QEMU；每个运行是一个观测单位，标准差为样本标准差。\n时间列的百万 CSR 计数没有换算为秒。累计就绪等待和最长连续就绪区间是不同指标。\n启动 response 是 CREATE→首次 RUN，可能早于设置优先级。\nWAKE→RUN 包含启动门、pause 和其他内核等待，无法单独衡量纯 I/O。\n生命周期 Jain 描述累计份额。固定工作完成不说明运行期间始终公平。\n较小优先级数值先运行。无 aging。有限等待可展示风险；无限饥饿需另行验证。\n仅 CPUS=1、固定工作负载。每组六次用于描述比较，未执行显著性检验。\n\npressure PRIORITY 第一轮，PID 5 优先级0，PID 6 优先级31。实验长等待告警阈值为 2000000 原始 CSR 计数。\n\n配置\n[{\"name\": \"equal\", \"mode\": \"cpu\", \"workers\": 3, \"rounds\": 100, \"work\": 2000000, \"sleep_ticks\": 0, \"priorities\": [16, 16, 16]}, {\"name\": \"cpu\", \"mode\": \"cpu\", \"workers\": 3, \"rounds\": 100, \"work\": 2000000, \"sleep_ticks\": 0, \"priorities\": [4, 16, 28]}, {\"name\": \"sleep\", \"mode\": \"sleep\", \"workers\": 3, \"rounds\": 10, \"work\": 200000, \"sleep_ticks\": 2, \"priorities\": [4, 16, 28]}, {\"name\": \"mixed\", \"mode\": \"mixed\", \"workers\": 4, \"rounds\": 20, \"work\": 10000000, \"sleep_ticks\": 2, \"priorities\": [4, 4, 24, 24]}, {\"name\": \"pressure\", \"mode\": \"cpu\", \"workers\": 2, \"rounds\": 240, \"work\": 2000000, \"sleep_ticks\": 0, \"priorities\": [0, 31]}]\n\n题目 timeline\n利用 pressure 第一轮的事件和优先级31的分组统计，解释为何定时器抢占后仍可能选回高优先级任务，以及低优先级进程最终如何结束。\n将本轮事件与跨轮次统计分开。根据优先级和事件顺序说明为什么低优先级进程未在抢占后立即运行。\n- 必引 pressure.trace.preempt_seq = 40 [事件序号]\n- 必引 pressure.trace.rerun_seq = 41 [事件序号]\n- 必引 pressure.trace.low_tail = 12.496044 [百万原始 RISC-V time CSR 计数]\n- 必引 pressure.trace.low_exit_seq = 96 [事件序号]\n- 必引 pressure.p31.RR.tail.mean = 1.002596 [百万原始 RISC-V time CSR 计数]\n- 必引 pressure.p31.PRIORITY.tail.mean = 12.403178 [百万原始 RISC-V time CSR 计数]\n- 可引 pressure.trace.low_wake_seq = 37 [事件序号]\n- 可引 pressure.trace.low_run_seq = 70 [事件序号]"
+    }
+  ],
+  "format": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "answers"
+    ],
+    "properties": {
+      "answers": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "explanation",
+            "citations"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "enum": [
+                "timeline"
+              ]
+            },
+            "explanation": {
+              "type": "string"
+            },
+            "citations": {
+              "type": "array",
+              "minItems": 6,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "fact_id",
+                  "value"
+                ],
+                "properties": {
+                  "fact_id": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "stream": false,
+  "keep_alive": 0,
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 8192,
+    "num_predict": 2304
+  }
+}

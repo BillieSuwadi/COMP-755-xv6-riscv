@@ -1,0 +1,17 @@
+{
+  "immediate": {
+    "worker_pids": [2], "ready_wait_threshold": 4,
+    "processes": {"2": {"response_time": 0, "waiting_time": 0, "runtime_time": 5, "sleeping_time": 0, "setup_time": 0, "turnaround_time": 5, "dispatch_count": 1, "deschedule_count": 1, "scheduler_context_switch_edges": 2, "runtime_ticks": 0}},
+    "summary": {"worker_jain_time": 1.0, "worker_jain_ticks": null, "worker_window_time": 5}
+  },
+  "preempt-sleep": {
+    "worker_pids": [2], "ready_wait_threshold": 4,
+    "processes": {"2": {"response_time": 3, "waiting_time": 8, "runtime_time": 10, "sleeping_time": 5, "setup_time": 1, "turnaround_time": 24, "max_ready_wait_time": 4, "ready_interval_count": 3, "dispatch_count": 3, "deschedule_count": 3, "preempt_count": 1, "scheduler_context_switch_edges": 6, "turnaround_ticks": 2, "waiting_ticks": 1, "sleeping_ticks": 1}},
+    "summary": {"worker_jain_time": 1.0, "long_wait_pids": [2]}
+  },
+  "overlap": {
+    "worker_pids": [2, 3], "ready_wait_threshold": 4,
+    "processes": {"2": {"runtime_time": 6, "waiting_time": 4, "response_time": 0, "worker_share_pct": 60.0}, "3": {"runtime_time": 4, "waiting_time": 2, "response_time": 2, "worker_share_pct": 40.0}},
+    "summary": {"worker_jain_time": 0.9615384615384616, "worker_window_time": 10, "worker_throughput_per_time_unit": 0.2}
+  }
+}

@@ -1,0 +1,41 @@
+{
+
+"answers": [
+    {
+        "id": "tradeoff",
+        "explanation": "在cpu模式下，优先级调度的平均等待时间（5.16）远低于轮转调度（10.17），但其尾部等待时间（10.31）显著高于轮转调度（2.005）。这表明均值掩盖了优先级调度在极端情况下的差异。mixed模式下，尽管周转时间增加，但尾部有所改善，这可能是由于资源分配更为平均。",
+        "citations": [
+            {"fact_id": "cpu.PRIORITY.wait.mean", "value": 5.160962},
+            {"fact_id": "cpu.RR.wait.mean", "value": 10.172031},
+            {"fact_id": "cpu.PRIORITY.tail.mean", "value": 10.314487},
+            {"fact_id": "cpu.RR.tail.mean", "value": 2.00508},
+            {"fact_id": "mixed.paired.turnaround.mean", "value": 0.076821}
+        ]
+    },
+    {
+        "id": "timeline",
+        "explanation": "在pressure实验中，定时器抢占后高优先级任务可能因时间片到期而被暂停，但由于其较高的优先级，在下次调度时会再次被选中。低优先级进程则经历了长时间等待，最终在事件序号96时完成。",
+        "citations": [
+            {"fact_id": "pressure.trace.preempt_seq", "value": 40},
+            {"fact_id": "pressure.trace.rerun_seq", "value": 41},
+            {"fact_id": "pressure.trace.low_exit_seq", "value": 96}
+        ]
+    },
+    {
+        "id": "limits",
+        "explanation": "Jain指数接近1表明调度累计份额公平，但无法证明实时公平。唤醒延迟包含多种内核等待，难以分离纯I/O延迟。无限饥饿需长期观察当前实验无法验证。",
+        "citations": [
+            {"fact_id": "pressure.PRIORITY.jain.mean", "value": 0.999968},
+            {"fact_id": "pressure.PRIORITY.wake.mean", "value": 6.202393}
+        ]
+    },
+    {
+        "id": "experiment",
+        "explanation": "后续实验可比较不同优先级设置下的累计等待时间。若高优先级尾部延迟增加，可能表明饥饿未被有效缓解。",
+        "citations": [
+            {"fact_id": "pressure.p31.RR.tail.mean", "value": 1.002596},
+            {"fact_id": "pressure.p31.PRIORITY.tail.mean", "value": 12.403178}
+        ]
+    }
+]
+}

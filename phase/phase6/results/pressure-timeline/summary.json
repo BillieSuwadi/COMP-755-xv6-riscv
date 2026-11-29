@@ -1,0 +1,999 @@
+{
+  "schema_version": 1,
+  "context": {
+    "batch": "20261118T225119Z",
+    "cpus": 1,
+    "valid_trials": 60,
+    "repetitions_per_policy": 6,
+    "dropped_events": 0,
+    "cases": [
+      {
+        "name": "equal",
+        "mode": "cpu",
+        "workers": 3,
+        "rounds": 100,
+        "work": 2000000,
+        "sleep_ticks": 0,
+        "priorities": [
+          16,
+          16,
+          16
+        ]
+      },
+      {
+        "name": "cpu",
+        "mode": "cpu",
+        "workers": 3,
+        "rounds": 100,
+        "work": 2000000,
+        "sleep_ticks": 0,
+        "priorities": [
+          4,
+          16,
+          28
+        ]
+      },
+      {
+        "name": "sleep",
+        "mode": "sleep",
+        "workers": 3,
+        "rounds": 10,
+        "work": 200000,
+        "sleep_ticks": 2,
+        "priorities": [
+          4,
+          16,
+          28
+        ]
+      },
+      {
+        "name": "mixed",
+        "mode": "mixed",
+        "workers": 4,
+        "rounds": 20,
+        "work": 10000000,
+        "sleep_ticks": 2,
+        "priorities": [
+          4,
+          4,
+          24,
+          24
+        ]
+      },
+      {
+        "name": "pressure",
+        "mode": "cpu",
+        "workers": 2,
+        "rounds": 240,
+        "work": 2000000,
+        "sleep_ticks": 0,
+        "priorities": [
+          0,
+          31
+        ]
+      }
+    ],
+    "method": "同场景同轮次配对，依次启动 QEMU；每个运行是一个观测单位，标准差为样本标准差。",
+    "limits": [
+      "时间列的百万 CSR 计数没有换算为秒。累计就绪等待和最长连续就绪区间是不同指标。",
+      "启动 response 是 CREATE→首次 RUN，可能早于设置优先级。",
+      "WAKE→RUN 包含启动门、pause 和其他内核等待，无法单独衡量纯 I/O。",
+      "生命周期 Jain 描述累计份额。固定工作完成不说明运行期间始终公平。",
+      "较小优先级数值先运行。无 aging。有限等待可展示风险；无限饥饿需另行验证。",
+      "仅 CPUS=1、固定工作负载。每组六次用于描述比较，未执行显著性检验。"
+    ]
+  },
+  "thresholds": {
+    "long_ready_interval_raw_csr": 2000000
+  },
+  "facts": {
+    "cpu.PRIORITY.wait.mean": {
+      "value": 5.160962,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "cpu.PRIORITY.wait.stdev": {
+      "value": 0.052149,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "cpu.PRIORITY.wait.min": {
+      "value": 5.100765,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "cpu.PRIORITY.wait.max": {
+      "value": 5.226709,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "cpu.PRIORITY.turnaround.mean": {
+      "value": 10.351669,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_turnaround_time",
+      "n_runs": 6
+    },
+    "cpu.PRIORITY.tail.mean": {
+      "value": 10.314487,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "cpu.PRIORITY.tail.stdev": {
+      "value": 0.120455,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "cpu.PRIORITY.tail.min": {
+      "value": 10.176396,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "cpu.PRIORITY.tail.max": {
+      "value": 10.490366,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "cpu.PRIORITY.wake.mean": {
+      "value": 5.149431,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_wake_delay_time",
+      "n_runs": 6
+    },
+    "cpu.RR.wait.mean": {
+      "value": 10.172031,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "cpu.RR.wait.stdev": {
+      "value": 0.062577,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "cpu.RR.wait.min": {
+      "value": 10.096369,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "cpu.RR.wait.max": {
+      "value": 10.250165,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "cpu.RR.turnaround.mean": {
+      "value": 15.346436,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_turnaround_time",
+      "n_runs": 6
+    },
+    "cpu.RR.tail.mean": {
+      "value": 2.00508,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "cpu.RR.tail.stdev": {
+      "value": 0.000251,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "cpu.RR.tail.min": {
+      "value": 2.004775,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "cpu.RR.tail.max": {
+      "value": 2.005485,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "cpu.RR.wake.mean": {
+      "value": 0.639384,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_wake_delay_time",
+      "n_runs": 6
+    },
+    "equal.PRIORITY.wait.mean": {
+      "value": 10.3107,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "equal.PRIORITY.wait.stdev": {
+      "value": 0.306104,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "equal.PRIORITY.wait.min": {
+      "value": 10.14609,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "equal.PRIORITY.wait.max": {
+      "value": 10.93408,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "equal.PRIORITY.turnaround.mean": {
+      "value": 15.536169,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_turnaround_time",
+      "n_runs": 6
+    },
+    "equal.PRIORITY.tail.mean": {
+      "value": 2.005412,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "equal.PRIORITY.tail.stdev": {
+      "value": 0.000808,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "equal.PRIORITY.tail.min": {
+      "value": 2.004765,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "equal.PRIORITY.tail.max": {
+      "value": 2.007016,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "equal.PRIORITY.wake.mean": {
+      "value": 0.640071,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_wake_delay_time",
+      "n_runs": 6
+    },
+    "equal.RR.wait.mean": {
+      "value": 10.15866,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "equal.RR.wait.stdev": {
+      "value": 0.091244,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "equal.RR.wait.min": {
+      "value": 10.095637,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "equal.RR.wait.max": {
+      "value": 10.336295,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "equal.RR.turnaround.mean": {
+      "value": 15.304847,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_turnaround_time",
+      "n_runs": 6
+    },
+    "equal.RR.tail.mean": {
+      "value": 2.009485,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "equal.RR.tail.stdev": {
+      "value": 0.010953,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "equal.RR.tail.min": {
+      "value": 2.004905,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "equal.RR.tail.max": {
+      "value": 2.031842,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "equal.RR.wake.mean": {
+      "value": 0.599083,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_wake_delay_time",
+      "n_runs": 6
+    },
+    "mixed.PRIORITY.wait.mean": {
+      "value": 6.042003,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "mixed.PRIORITY.wait.stdev": {
+      "value": 0.063405,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "mixed.PRIORITY.wait.min": {
+      "value": 5.945828,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "mixed.PRIORITY.wait.max": {
+      "value": 6.113528,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "mixed.PRIORITY.turnaround.mean": {
+      "value": 27.524348,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_turnaround_time",
+      "n_runs": 6
+    },
+    "mixed.PRIORITY.tail.mean": {
+      "value": 11.924587,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "mixed.PRIORITY.tail.stdev": {
+      "value": 0.165274,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "mixed.PRIORITY.tail.min": {
+      "value": 11.687323,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "mixed.PRIORITY.tail.max": {
+      "value": 12.136945,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "mixed.PRIORITY.wake.mean": {
+      "value": 0.268557,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_wake_delay_time",
+      "n_runs": 6
+    },
+    "mixed.RR.wait.mean": {
+      "value": 8.836798,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "mixed.RR.wait.stdev": {
+      "value": 0.217592,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "mixed.RR.wait.min": {
+      "value": 8.648269,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "mixed.RR.wait.max": {
+      "value": 9.204014,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "mixed.RR.turnaround.mean": {
+      "value": 27.447526,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_turnaround_time",
+      "n_runs": 6
+    },
+    "mixed.RR.tail.mean": {
+      "value": 1.443579,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "mixed.RR.tail.stdev": {
+      "value": 0.027193,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "mixed.RR.tail.min": {
+      "value": 1.404002,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "mixed.RR.tail.max": {
+      "value": 1.473811,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "mixed.RR.wake.mean": {
+      "value": 0.257825,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_wake_delay_time",
+      "n_runs": 6
+    },
+    "pressure.PRIORITY.wait.mean": {
+      "value": 6.213968,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "pressure.PRIORITY.wait.stdev": {
+      "value": 0.045522,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "pressure.PRIORITY.wait.min": {
+      "value": 6.143292,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "pressure.PRIORITY.wait.max": {
+      "value": 6.261996,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "pressure.PRIORITY.turnaround.mean": {
+      "value": 18.585666,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_turnaround_time",
+      "n_runs": 6
+    },
+    "pressure.PRIORITY.tail.mean": {
+      "value": 12.403178,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "pressure.PRIORITY.tail.stdev": {
+      "value": 0.090582,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "pressure.PRIORITY.tail.min": {
+      "value": 12.261951,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "pressure.PRIORITY.tail.max": {
+      "value": 12.497792,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "pressure.PRIORITY.wake.mean": {
+      "value": 6.202393,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_wake_delay_time",
+      "n_runs": 6
+    },
+    "pressure.PRIORITY.jain.mean": {
+      "value": 0.999968,
+      "unit": "Jain 指数",
+      "source": "statistics.csv",
+      "scope": "worker_jain_time",
+      "n_runs": 6
+    },
+    "pressure.RR.wait.mean": {
+      "value": 12.243805,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "pressure.RR.wait.stdev": {
+      "value": 0.142979,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "pressure.RR.wait.min": {
+      "value": 12.119736,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "pressure.RR.wait.max": {
+      "value": 12.521636,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "pressure.RR.turnaround.mean": {
+      "value": 24.615659,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_turnaround_time",
+      "n_runs": 6
+    },
+    "pressure.RR.tail.mean": {
+      "value": 1.002966,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "pressure.RR.tail.stdev": {
+      "value": 0.000218,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "pressure.RR.tail.min": {
+      "value": 1.002707,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "pressure.RR.tail.max": {
+      "value": 1.003322,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "pressure.RR.wake.mean": {
+      "value": 0.235841,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_wake_delay_time",
+      "n_runs": 6
+    },
+    "pressure.RR.jain.mean": {
+      "value": 0.999994,
+      "unit": "Jain 指数",
+      "source": "statistics.csv",
+      "scope": "worker_jain_time",
+      "n_runs": 6
+    },
+    "sleep.PRIORITY.wait.mean": {
+      "value": 0.139434,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "sleep.PRIORITY.wait.stdev": {
+      "value": 0.013173,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "sleep.PRIORITY.wait.min": {
+      "value": 0.116824,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "sleep.PRIORITY.wait.max": {
+      "value": 0.15288,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "sleep.PRIORITY.turnaround.mean": {
+      "value": 19.489117,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_turnaround_time",
+      "n_runs": 6
+    },
+    "sleep.PRIORITY.tail.mean": {
+      "value": 0.021607,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "sleep.PRIORITY.tail.stdev": {
+      "value": 0.000808,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "sleep.PRIORITY.tail.min": {
+      "value": 0.020701,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "sleep.PRIORITY.tail.max": {
+      "value": 0.023112,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "sleep.PRIORITY.wake.mean": {
+      "value": 0.006233,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_wake_delay_time",
+      "n_runs": 6
+    },
+    "sleep.RR.wait.mean": {
+      "value": 0.12065,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "sleep.RR.wait.stdev": {
+      "value": 0.007018,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "sleep.RR.wait.min": {
+      "value": 0.11211,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "sleep.RR.wait.max": {
+      "value": 0.131719,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "sleep.RR.turnaround.mean": {
+      "value": 19.543335,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_turnaround_time",
+      "n_runs": 6
+    },
+    "sleep.RR.tail.mean": {
+      "value": 0.022331,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "sleep.RR.tail.stdev": {
+      "value": 0.00336,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "sleep.RR.tail.min": {
+      "value": 0.01829,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "sleep.RR.tail.max": {
+      "value": 0.028339,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "sleep.RR.wake.mean": {
+      "value": 0.005375,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "statistics.csv",
+      "scope": "mean_worker_wake_delay_time",
+      "n_runs": 6
+    },
+    "cpu.paired.tail.mean": {
+      "value": 8.309407,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "paired_statistics.csv",
+      "scope": "PRIORITY−RR max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "cpu.paired.turnaround.mean": {
+      "value": -4.994767,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "paired_statistics.csv",
+      "scope": "PRIORITY−RR mean_worker_turnaround_time",
+      "n_runs": 6
+    },
+    "cpu.paired.wait.mean": {
+      "value": -5.011069,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "paired_statistics.csv",
+      "scope": "PRIORITY−RR mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "equal.paired.tail.mean": {
+      "value": -0.004074,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "paired_statistics.csv",
+      "scope": "PRIORITY−RR max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "equal.paired.turnaround.mean": {
+      "value": 0.231321,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "paired_statistics.csv",
+      "scope": "PRIORITY−RR mean_worker_turnaround_time",
+      "n_runs": 6
+    },
+    "equal.paired.wait.mean": {
+      "value": 0.15204,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "paired_statistics.csv",
+      "scope": "PRIORITY−RR mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "mixed.paired.tail.mean": {
+      "value": 10.481008,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "paired_statistics.csv",
+      "scope": "PRIORITY−RR max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "mixed.paired.turnaround.mean": {
+      "value": 0.076821,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "paired_statistics.csv",
+      "scope": "PRIORITY−RR mean_worker_turnaround_time",
+      "n_runs": 6
+    },
+    "mixed.paired.wait.mean": {
+      "value": -2.794795,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "paired_statistics.csv",
+      "scope": "PRIORITY−RR mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "pressure.paired.tail.mean": {
+      "value": 11.400212,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "paired_statistics.csv",
+      "scope": "PRIORITY−RR max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "pressure.paired.turnaround.mean": {
+      "value": -6.029993,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "paired_statistics.csv",
+      "scope": "PRIORITY−RR mean_worker_turnaround_time",
+      "n_runs": 6
+    },
+    "pressure.paired.wait.mean": {
+      "value": -6.029837,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "paired_statistics.csv",
+      "scope": "PRIORITY−RR mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "sleep.paired.tail.mean": {
+      "value": -0.000725,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "paired_statistics.csv",
+      "scope": "PRIORITY−RR max_worker_ready_wait_time",
+      "n_runs": 6
+    },
+    "sleep.paired.turnaround.mean": {
+      "value": -0.054217,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "paired_statistics.csv",
+      "scope": "PRIORITY−RR mean_worker_turnaround_time",
+      "n_runs": 6
+    },
+    "sleep.paired.wait.mean": {
+      "value": 0.018785,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "paired_statistics.csv",
+      "scope": "PRIORITY−RR mean_worker_waiting_time",
+      "n_runs": 6
+    },
+    "pressure.p31.PRIORITY.tail.mean": {
+      "value": 12.403178,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "priority_statistics.csv",
+      "scope": "优先级31的最长连续就绪等待",
+      "n_runs": 6
+    },
+    "pressure.p31.PRIORITY.tail.min": {
+      "value": 12.261951,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "priority_statistics.csv",
+      "scope": "优先级31的最长连续就绪等待",
+      "n_runs": 6
+    },
+    "pressure.p31.PRIORITY.tail.max": {
+      "value": 12.497792,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "priority_statistics.csv",
+      "scope": "优先级31的最长连续就绪等待",
+      "n_runs": 6
+    },
+    "pressure.p31.RR.tail.mean": {
+      "value": 1.002596,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "priority_statistics.csv",
+      "scope": "优先级31的最长连续就绪等待",
+      "n_runs": 6
+    },
+    "pressure.p31.RR.tail.min": {
+      "value": 1.002309,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "priority_statistics.csv",
+      "scope": "优先级31的最长连续就绪等待",
+      "n_runs": 6
+    },
+    "pressure.p31.RR.tail.max": {
+      "value": 1.003037,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "priority_statistics.csv",
+      "scope": "优先级31的最长连续就绪等待",
+      "n_runs": 6
+    },
+    "pressure.trace.preempt_seq": {
+      "value": 40,
+      "unit": "事件序号",
+      "source": "trials/006-pressure-1-PRIORITY/trace.csv",
+      "scope": "pressure PRIORITY 第一轮，PID 5 优先级0，PID 6 优先级31"
+    },
+    "pressure.trace.rerun_seq": {
+      "value": 41,
+      "unit": "事件序号",
+      "source": "trials/006-pressure-1-PRIORITY/trace.csv",
+      "scope": "pressure PRIORITY 第一轮，PID 5 优先级0，PID 6 优先级31"
+    },
+    "pressure.trace.low_wake_seq": {
+      "value": 37,
+      "unit": "事件序号",
+      "source": "trials/006-pressure-1-PRIORITY/trace.csv",
+      "scope": "pressure PRIORITY 第一轮，PID 5 优先级0，PID 6 优先级31"
+    },
+    "pressure.trace.low_run_seq": {
+      "value": 70,
+      "unit": "事件序号",
+      "source": "trials/006-pressure-1-PRIORITY/trace.csv",
+      "scope": "pressure PRIORITY 第一轮，PID 5 优先级0，PID 6 优先级31"
+    },
+    "pressure.trace.low_exit_seq": {
+      "value": 96,
+      "unit": "事件序号",
+      "source": "trials/006-pressure-1-PRIORITY/trace.csv",
+      "scope": "pressure PRIORITY 第一轮，PID 5 优先级0，PID 6 优先级31"
+    },
+    "pressure.trace.low_tail": {
+      "value": 12.496044,
+      "unit": "百万原始 RISC-V time CSR 计数",
+      "source": "trials/006-pressure-1-PRIORITY/trace.csv",
+      "scope": "pressure PRIORITY 第一轮，PID 5 优先级0，PID 6 优先级31"
+    }
+  },
+  "input_sha256": {
+    "config.json": "57aded6ada0359e8bb4ba278b92e4f0a2e4f3fcc31808b145b6adfd73dbe1f0d",
+    "audit.json": "5f052c00d15cfa0d0126f6e1916d2806812d230ea8ac217486aa1cf64a65044b",
+    "metadata.json": "fe78a81e52387fb0c8f80e2745b2560940ebf4d32f1008c2310d12b148ac7217",
+    "attempts.csv": "e4a1402b48092d2d174f05429780764efdf800cd4fb9d54c5769e6eede136841",
+    "statistics.csv": "b19d795f2bb1606a5c617151addf62435b4710194efc13ab83002e945527cd5e",
+    "paired_statistics.csv": "b1c0608d13d6be88bfd065f9a616b0ae92ca548808526be4a188363870d3897b",
+    "priority_statistics.csv": "4c1ff81b051cf71a783c8ba99b1f468269873f4bb856844910482c859e641fd0",
+    "trials/006-pressure-1-PRIORITY/trace.csv": "0da43a821c45f7058110adf7f69a97fea3526af84c0ce71d5de6c34c3c19546e",
+    "trials/006-pressure-1-PRIORITY/trace-meta.json": "9312824c002f5f80cce01a4fe4d6d6c3d3a2ab21b8be4fd3f7159c7f083979f3"
+  }
+}

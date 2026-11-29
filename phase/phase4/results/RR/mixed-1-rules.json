@@ -1,0 +1,8 @@
+{
+  "priority_checks": 104,
+  "priority_violations": 0,
+  "tie_rotation_checks": 0,
+  "ignored_priority_choices": 18,
+  "same_pid_reschedules": 6,
+  "timer_preempts": 15
+}

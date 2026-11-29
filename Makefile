@@ -1,5 +1,17 @@
 K=kernel
 U=user
+.DEFAULT_GOAL := kernel/kernel
+
+SCHED_POLICY ?= RR
+ifeq ($(SCHED_POLICY),RR)
+SCHED_DEFINE = 0
+else ifeq ($(SCHED_POLICY),PRIORITY)
+SCHED_DEFINE = 1
+else ifeq ($(SCHED_POLICY),AGING)
+SCHED_DEFINE = 2
+else
+$(error SCHED_POLICY must be RR, PRIORITY or AGING)
+endif
 
 OBJS = \
   $K/entry.o \
@@ -13,6 +25,7 @@ OBJS = \
   $K/main.o \
   $K/vm.o \
   $K/proc.o \
+  $K/trace.o \
   $K/swtch.o \
   $K/trampoline.o \
   $K/trap.o \
@@ -91,6 +104,13 @@ endif
 
 LDFLAGS = -z max-page-size=4096
 
+$K/proc.o: CFLAGS += -DSCHED_POLICY=$(SCHED_DEFINE)
+$K/proc.o: .sched-policy
+.PHONY: FORCE
+FORCE:
+.sched-policy: FORCE
+	@if [ "$$(cat $@ 2>/dev/null)" != "$(SCHED_POLICY)" ]; then echo "$(SCHED_POLICY)" > $@; fi
+
 $K/kernel: $(OBJS) $K/kernel.ld
 	$(LD) $(LDFLAGS) -T $K/kernel.ld -o $K/kernel $(OBJS) 
 	$(OBJDUMP) -S $K/kernel > $K/kernel.asm
@@ -151,6 +171,11 @@ UPROGS=\
 	$U/_forphan\
 	$U/_dorphan\
 	$U/_sync\
+	$U/_schedbench\
+	$U/_tracebench\
+	$U/_tracecase\
+	$U/_tracetest\
+	$U/_schedtest\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)
@@ -160,7 +185,7 @@ fs.img: mkfs/mkfs README $(UPROGS)
 clean: 
 	rm -f *.tex *.dvi *.idx *.aux *.log *.ind *.ilg \
 	*/*.o */*.d */*.asm */*.sym \
-	$K/kernel fs.img \
+	$K/kernel fs.img .sched-policy \
 	mkfs/mkfs .gdbinit \
         $U/usys.S \
 	$(UPROGS)
@@ -172,7 +197,14 @@ QEMUGDB = $(shell if $(QEMU) -help | grep -q '^-gdb'; \
 	then echo "-gdb tcp::$(GDBPORT)"; \
 	else echo "-s -p $(GDBPORT)"; fi)
 ifndef CPUS
-CPUS := 3
+CPUS := $(if $(filter AGING,$(SCHED_POLICY)),1,3)
+endif
+ifeq ($(SCHED_POLICY),AGING)
+ifneq ($(filter qemu qemu-gdb,$(MAKECMDGOALS)),)
+ifneq ($(CPUS),1)
+$(error SCHED_POLICY=AGING requires CPUS=1)
+endif
+endif
 endif
 
 QEMUOPTS = -machine virt -bios none -kernel $K/kernel -m 128M -smp $(CPUS) -nographic

@@ -1,0 +1,41 @@
+{
+  "kind": "historical-log-archive",
+  "original_validation_date": "2026-11-16",
+  "source_commit": "fa2ddcb7ca87a77af579380a6eafd5aff163b44f",
+  "status": "passed-with-known-limitation",
+  "provenance": "Copied from Phase 0 temporary logs; not a new test run. Exact original start/end times and complete command metadata were not captured.",
+  "logs": {
+    "build": {
+      "original_path": "/tmp/xv6-phase0-build.log",
+      "archived": true,
+      "sha256": "ae1d34578bbaec93512785c5dc7fc000c6d27cf1d4b9384d17fd936e3a15deae"
+    },
+    "usertests": {
+      "original_path": "/tmp/xv6-phase0-usertests.log",
+      "archived": true,
+      "sha256": "be4acaeb0e0b9cd8a1dc3c93e9a6cae7545212cb21d487405e07c67bf6c783df"
+    },
+    "crash": {
+      "original_path": "/tmp/xv6-phase0-crash.log",
+      "archived": true,
+      "sha256": "e27c6a8ef174d0b449707e9b45991c090d92d24919e6396a90f4c5d769774d48"
+    },
+    "crash-cpus3": {
+      "original_path": "/tmp/xv6-phase0-crash-cpus3.log",
+      "archived": true,
+      "sha256": "8e8c4befd7c54cf3196999237ce2e85a46200e6b4adcdf3ce87190bbb4a8c48b"
+    },
+    "orphans-cpus1": {
+      "original_path": "/tmp/xv6-phase0-orphans-cpus1.log",
+      "archived": true,
+      "sha256": "46f2e98b475f31328b21c9bc639cb70b6896b003b0144add38b0a5c787596922"
+    }
+  },
+  "results": {
+    "build": 0,
+    "usertests_cpus1": 0,
+    "crash_cpus1": 1,
+    "crash_cpus3": 0,
+    "orphans_cpus1": 0
+  }
+}

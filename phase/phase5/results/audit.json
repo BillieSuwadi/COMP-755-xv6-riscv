@@ -1,0 +1,51 @@
+{
+  "status": "passed",
+  "counts": {
+    "traces": 60,
+    "events": 10027,
+    "workers": 180,
+    "targets": 240,
+    "wakes": 1792
+  },
+  "dropped": 0,
+  "paired_runs": 30,
+  "first_policy_counts": {
+    "equal": {
+      "RR": 3,
+      "PRIORITY": 3
+    },
+    "cpu": {
+      "PRIORITY": 3,
+      "RR": 3
+    },
+    "sleep": {
+      "RR": 3,
+      "PRIORITY": 3
+    },
+    "mixed": {
+      "RR": 3,
+      "PRIORITY": 3
+    },
+    "pressure": {
+      "RR": 3,
+      "PRIORITY": 3
+    }
+  },
+  "dispatch_candidate_checks": 3481,
+  "priority_decision_checks": 1778,
+  "rr_decision_checks": 1703,
+  "tie_rotation_checks": 181,
+  "native_and_archive_hashes": "matched",
+  "all_60_raw_exports_csv_metrics_identities_rules": "matched",
+  "independent_run_statistics": "mean/median/sample stdev/min/max independently recomputed; n=6",
+  "monitor_samples": 2160,
+  "external_rv64_qemu_samples": 0,
+  "monitor_errors": [],
+  "host_load1_min": 1.30908203125,
+  "host_load1_max": 3.8115234375,
+  "host_load1_mean": 1.7807260018807871,
+  "host_cpu_busy_min": 0.0,
+  "host_cpu_busy_max": 0.5258064516129032,
+  "audit_script_sha256": "9eaa94ae9159d341cd1c1cb4f3331877d49c17af1aaa47821cdca40891c043f2",
+  "note": "CPU/load are best effort descriptive observations, not evidence of an idle physical host"
+}

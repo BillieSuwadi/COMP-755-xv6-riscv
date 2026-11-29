@@ -9,4 +9,14 @@ _*
 /kernel/kernel
 /user/usys.S
 .gdbinit
+/.sched-policy
 TAGS
+
+# Host Python tools and generated experiment runs.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.venv/
+/phase/phase*/runs/*/
+!/phase/phase0/runs/initial-baseline/

@@ -1,0 +1,24 @@
+{
+  "5": {
+    "birth": 16,
+    "assigned": 4,
+    "changes": [
+      4
+    ],
+    "exit": 4
+  },
+  "6": {
+    "birth": 16,
+    "assigned": 16,
+    "changes": [],
+    "exit": 16
+  },
+  "7": {
+    "birth": 16,
+    "assigned": 28,
+    "changes": [
+      28
+    ],
+    "exit": 28
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "passed": false,
+  "errors": [
+    "tradeoff: missing ['mixed.paired.turnaround.mean']",
+    "timeline: missing ['pressure.p31.PRIORITY.tail.mean', 'pressure.p31.RR.tail.mean', 'pressure.trace.low_exit_seq', 'pressure.trace.low_tail']",
+    "limits: missing ['pressure.p31.PRIORITY.tail.mean']"
+  ],
+  "checked_citations": 10,
+  "semantic_review": "required for explanation and causal claims"
+}

@@ -1,0 +1,18 @@
+{
+  "meta": {
+    "version": 2,
+    "capacity": 8192,
+    "count": 101,
+    "dropped": 0,
+    "attempted": 101,
+    "session": 1,
+    "owner": 3,
+    "start_time": 3672318,
+    "stop_time": 28675582,
+    "policy": "AGING"
+  },
+  "end": {
+    "child_status": 0,
+    "complete": 1
+  }
+}

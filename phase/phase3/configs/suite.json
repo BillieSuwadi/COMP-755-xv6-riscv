@@ -1,0 +1,7 @@
+{
+  "cpus": 1,
+  "cases": ["pilot", "cpu", "sleep", "mixed"],
+  "repetitions": 3,
+  "ready_wait_threshold_time": 2000000,
+  "plot_timelines": true
+}

@@ -1,0 +1,23 @@
+test_trace_lifecycle_api_and_overflow (test_phase2.Phase2Integration.test_trace_lifecycle_api_and_overflow) ... ok
+test_hand_checked_lifecycle (test_phase2.TraceFormatTests.test_hand_checked_lifecycle) ... ok
+test_rejects_broken_state_chain (test_phase2.TraceFormatTests.test_rejects_broken_state_chain) ... ok
+test_rejects_missing_exit (test_phase2.TraceFormatTests.test_rejects_missing_exit) ... ok
+test_rejects_missing_expected_worker (test_phase2.TraceFormatTests.test_rejects_missing_expected_worker) ... ok
+test_rejects_overflow_as_normal_result (test_phase2.TraceFormatTests.test_rejects_overflow_as_normal_result) ... ok
+test_rejects_sequence_gap (test_phase2.TraceFormatTests.test_rejects_sequence_gap) ... ok
+test_rejects_time_reversal (test_phase2.TraceFormatTests.test_rejects_time_reversal) ... ok
+test_failed_command_preserves_exit_code_and_log (test_phase_runners.PhaseRunnerTests.test_failed_command_preserves_exit_code_and_log) ... Run directory: /tmp/tmpxpzemioz/20261117T005512Z-ed10d10b
+ok
+test_invalid_config_rejected_before_build (test_phase_runners.PhaseRunnerTests.test_invalid_config_rejected_before_build) ... ok
+test_rejects_consistently_wrong_computation (test_phase_runners.PhaseRunnerTests.test_rejects_consistently_wrong_computation) ... ok
+test_rejects_impossible_worker_duration (test_phase_runners.PhaseRunnerTests.test_rejects_impossible_worker_duration) ... ok
+test_timeout_preserves_evidence (test_phase_runners.PhaseRunnerTests.test_timeout_preserves_evidence) ... Run directory: /tmp/tmp2v6eg0x2/20261117T005512Z-eda22d5b
+ok
+test_upstream_failure_archives_full_guest_output (test_phase_runners.PhaseRunnerTests.test_upstream_failure_archives_full_guest_output) ... Run directory: /tmp/tmp99mw2ikd/runs/20261117T005513Z-7446a1ab
+ok
+test_workloads_repeat_and_preserve_evidence (test_phase_runners.PhaseRunnerTests.test_workloads_repeat_and_preserve_evidence) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 16.428s
+
+OK

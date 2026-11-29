@@ -1,0 +1,9 @@
+{
+  "cpus": 1,
+  "repetitions": 3,
+  "cases": [
+    {"name": "cpu", "mode": "cpu", "workers": 3, "rounds": 100, "work": 2000000, "sleep_ticks": 0},
+    {"name": "sleep", "mode": "sleep", "workers": 3, "rounds": 10, "work": 200000, "sleep_ticks": 2},
+    {"name": "mixed", "mode": "mixed", "workers": 4, "rounds": 20, "work": 10000000, "sleep_ticks": 2}
+  ]
+}

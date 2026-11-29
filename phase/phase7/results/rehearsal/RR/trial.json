@@ -1,0 +1,10 @@
+{
+  "started_utc": "2026-11-19T00:00:41.297381+00:00",
+  "initial_fs_sha256": "50e0cb4c4b69008e36c6a40d0242e30842c11d50dfe75c12b23cbdcf21a742e3",
+  "kernel_sha256": "9e76790d649f7a8b75811edc10e9e3d9c26ec8761bee5715783331a4c0d032df",
+  "command": "tracebench 8192 schedbench cpu 3 100 2000000 0 16,16,16",
+  "status": "valid",
+  "finished_utc": "2026-11-19T00:00:43.598228+00:00",
+  "monitor_errors": [],
+  "host_sample_count": 24
+}

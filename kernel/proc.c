@@ -4,6 +4,8 @@
 #include "riscv.h"
 #include "spinlock.h"
 #include "proc.h"
+#include "trace.h"
+#include "sched.h"
 #include "defs.h"
 
 struct cpu cpus[NCPU];
@@ -17,6 +19,30 @@ struct spinlock pid_lock;
 
 extern void forkret(void);
 static void freeproc(struct proc *p);
+
+extern uint ticks;
+
+// Called with p->lock held. AGING uses the same tick clock as the trace.
+static inline void
+make_runnable(struct proc *p)
+{
+#if SCHED_POLICY == SCHED_AGING
+  p->ready_since = __atomic_load_n(&ticks, __ATOMIC_RELAXED);
+#endif
+  p->state = RUNNABLE;
+}
+
+#if SCHED_POLICY == SCHED_AGING
+static int
+effective_priority(struct proc *p, uint now)
+{
+  uint waited = now - p->ready_since;
+  // Saturate before multiplication to avoid overflow.
+  if (waited >= (p->priority + AGING_LEVELS_PER_TICK - 1) / AGING_LEVELS_PER_TICK)
+    return PRIORITY_MIN;
+  return p->priority - waited * AGING_LEVELS_PER_TICK;
+}
+#endif
 
 extern char trampoline[]; // trampoline.S
 
@@ -123,6 +149,9 @@ allocproc(void)
 
 found:
   p->pid = allocpid();
+  p->trace_session = 0;
+  p->trace_parent_pid = 0;
+  p->priority = PRIORITY_DEFAULT;
   p->state = USED;
 
   // Allocate a trapframe page.
@@ -163,6 +192,9 @@ freeproc(struct proc *p)
   p->pagetable = 0;
   p->sz = 0;
   p->pid = 0;
+  p->trace_session = 0;
+  p->trace_parent_pid = 0;
+  p->priority = PRIORITY_DEFAULT;
   p->name[0] = 0;
   p->chan = 0;
   p->killed = 0;
@@ -225,7 +257,7 @@ userinit(void)
 
   p->cwd = namei("/");
 
-  p->state = RUNNABLE;
+  make_runnable(p);
 
   release(&p->lock);
 }
@@ -298,7 +330,12 @@ kfork(void)
   release(&wait_lock);
 
   acquire(&np->lock);
-  np->state = RUNNABLE;
+  np->trace_session = p->trace_session;
+  np->trace_parent_pid = p->pid;
+  np->priority = p->priority;
+  trace_record(np, TRACE_CREATE, UNUSED, USED, TRACE_NONE);
+  make_runnable(np);
+  trace_record(np, TRACE_READY, USED, RUNNABLE, TRACE_NONE);
   release(&np->lock);
 
   return pid;
@@ -330,6 +367,8 @@ kexit(int status)
   if (p == initproc)
     panic("init exiting");
 
+  trace_owner_exit(p);
+
   // Close all open files.
   for (int fd = 0; fd < NOFILE; fd++) {
     if (p->ofile[fd]) {
@@ -356,6 +395,7 @@ kexit(int status)
 
   p->xstate = status;
   p->state = ZOMBIE;
+  trace_record(p, TRACE_EXIT, RUNNING, ZOMBIE, TRACE_NONE);
 
   release(&wait_lock);
 
@@ -432,6 +472,9 @@ scheduler(void)
   struct cpu *c = mycpu();
 
   c->proc = 0;
+#if SCHED_POLICY != SCHED_RR
+  int next_slot = 0;
+#endif
   for (;;) {
     // The most recent process to run may have had interrupts
     // turned off; enable them to avoid a deadlock if all
@@ -442,6 +485,7 @@ scheduler(void)
     intr_off();
 
     int found = 0;
+#if SCHED_POLICY == SCHED_RR
     for (p = proc; p < &proc[NPROC]; p++) {
       acquire(&p->lock);
       if (p->state == RUNNABLE) {
@@ -449,6 +493,7 @@ scheduler(void)
         // to release its lock and then reacquire it
         // before jumping back to us.
         p->state = RUNNING;
+        trace_record(p, TRACE_RUN, RUNNABLE, RUNNING, TRACE_NONE);
         c->proc = p;
         swtch(&c->context, &p->context);
 
@@ -462,11 +507,98 @@ scheduler(void)
       }
       release(&p->lock);
     }
+#else
+    // CPUS=1: interrupts remain disabled throughout selection, so no
+    // process can change runnable state/priority between these lock visits.
+    // Only one p->lock is ever held, including across the context switch.
+    int best = -1, best_priority = PRIORITY_MAX + 1;
+#if SCHED_POLICY == SCHED_AGING
+    uint now = __atomic_load_n(&ticks, __ATOMIC_RELAXED);
+#endif
+    for (int step = 0; step < NPROC; step++) {
+      int index = (next_slot + step) % NPROC;
+      p = &proc[index];
+      acquire(&p->lock);
+      if (p->state == RUNNABLE) {
+#if SCHED_POLICY == SCHED_AGING
+        int priority = effective_priority(p, now);
+#else
+        int priority = p->priority;
+#endif
+        if (priority < best_priority) {
+          best = index;
+          best_priority = priority;
+        }
+      }
+      release(&p->lock);
+    }
+    if (best >= 0) {
+      p = &proc[best];
+      acquire(&p->lock);
+      // Recheck for safety when used outside the validated single-CPU scope.
+      if (p->state == RUNNABLE &&
+#if SCHED_POLICY == SCHED_AGING
+          effective_priority(p, now) == best_priority) {
+#else
+          p->priority == best_priority) {
+#endif
+        p->state = RUNNING;
+        trace_record(p, TRACE_RUN, RUNNABLE, RUNNING, TRACE_NONE);
+        c->proc = p;
+        swtch(&c->context, &p->context);
+        mycpu()->intena = 0;
+        c->proc = 0;
+        next_slot = (best + 1) % NPROC;
+      }
+      found = 1;
+      release(&p->lock);
+    }
+#endif
     if (found == 0) {
       // nothing to run; stop running on this core until an interrupt.
       asm volatile("wfi");
     }
   }
+}
+
+int
+scheduler_policy(void)
+{
+  return SCHED_POLICY;
+}
+
+uint64
+sys_schedpolicy(void)
+{
+  return scheduler_policy();
+}
+
+uint64
+sys_getpriority(void)
+{
+  struct proc *p = myproc();
+  acquire(&p->lock);
+  int priority = p->priority;
+  release(&p->lock);
+  return priority;
+}
+
+uint64
+sys_setpriority(void)
+{
+  int priority;
+  argint(0, &priority);
+  if (priority < PRIORITY_MIN || priority > PRIORITY_MAX)
+    return -1;
+  struct proc *p = myproc();
+  acquire(&p->lock);
+  int old = p->priority;
+  if (old != priority) {
+    p->priority = priority;
+    trace_record(p, TRACE_PRIORITY, RUNNING, RUNNING, TRACE_USER);
+  }
+  release(&p->lock);
+  return old;
 }
 
 // Switch to scheduler.  Must hold only p->lock
@@ -502,7 +634,8 @@ yield(void)
 {
   struct proc *p = myproc();
   acquire(&p->lock);
-  p->state = RUNNABLE;
+  make_runnable(p);
+  trace_record(p, TRACE_PREEMPT, RUNNING, RUNNABLE, TRACE_TIMER);
   sched();
   release(&p->lock);
 }
@@ -566,6 +699,7 @@ sleep(void)
   acquire(&p->lock);
   if (p->chan != 0) {
     p->state = SLEEPING;
+    trace_record(p, TRACE_SLEEP, RUNNING, SLEEPING, TRACE_NONE);
     sched();
   }
   release(&p->lock);
@@ -587,7 +721,8 @@ wakeup(void *chan)
       // If this waiting process has gotten so far as to actually
       // go to sleep, also set it back to RUNNING.
       if (p->state == SLEEPING) {
-        p->state = RUNNABLE;
+        make_runnable(p);
+        trace_record(p, TRACE_WAKE, SLEEPING, RUNNABLE, TRACE_NORMAL_WAKE);
       }
     }
     release(&p->lock);
@@ -611,7 +746,8 @@ kkill(int pid)
       p->killed = 1;
       if (p->state == SLEEPING) {
         // Wake process from sleep().
-        p->state = RUNNABLE;
+        make_runnable(p);
+        trace_record(p, TRACE_WAKE, SLEEPING, RUNNABLE, TRACE_KILL);
       }
       release(&p->lock);
       return 0;

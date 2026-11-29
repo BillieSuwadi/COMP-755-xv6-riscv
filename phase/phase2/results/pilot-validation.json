@@ -1,0 +1,42 @@
+{
+  "complete": true,
+  "event_count": 33,
+  "event_counts": {
+    "ATTACH": 1,
+    "CREATE": 2,
+    "READY": 2,
+    "SLEEP": 8,
+    "RUN": 10,
+    "WAKE": 8,
+    "EXIT": 2
+  },
+  "completed_pids": [
+    9,
+    10
+  ],
+  "final_states": {
+    "8": "RUNNING",
+    "9": "ZOMBIE",
+    "10": "ZOMBIE"
+  },
+  "owner": 8,
+  "dropped": 0,
+  "command_pid": 9,
+  "workload_pids": [
+    10
+  ],
+  "pilot_parent": 9,
+  "pilot_child": 10,
+  "pilot_child_events": [
+    "CREATE",
+    "READY",
+    "RUN",
+    "SLEEP",
+    "WAKE",
+    "RUN",
+    "SLEEP",
+    "WAKE",
+    "RUN",
+    "EXIT"
+  ]
+}

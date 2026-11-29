@@ -1,0 +1,68 @@
+{
+  "answers": [
+    {
+      "id": "tradeoff",
+      "explanation": "在cpu配置下，RR调度策略的平均等待时间为10.172031，PRIORITY策略则显著降低至5.160962。这表明优先级调度在整体等待时间上有所改善。然而，尾部指标显示PRIORITY策略的最长就绪等待反而增加到10.314487，而RR策略仅为2.00508。这意味着虽然平均等待时间减少，但某些任务的最大等待时间可能增加。在mixed配置下，优先级调度的周转时间和尾部指标均较差，这表明在混合工作负载中，优先级调度未能同步改善所有指标。",
+      "citations": [
+        {
+          "fact_id": "cpu.RR.wait.mean",
+          "value": 10.172031
+        },
+        {
+          "fact_id": "cpu.PRIORITY.wait.mean",
+          "value": 5.160962
+        },
+        {
+          "fact_id": "cpu.RR.tail.mean",
+          "value": 2.00508
+        },
+        {
+          "fact_id": "cpu.PRIORITY.tail.mean",
+          "value": 10.314487
+        }
+      ]
+    },
+    {
+      "id": "timeline",
+      "explanation": "在pressure实验中，定时器抢占发生在事件序号40处，但随后在41号事件重新运行了高优先级任务。这是因为即使低优先级任务被唤醒（事件37），其优先级较低，在调度决策时仍会选择高优先级任务。最终，低优先级进程在事件96处退出。",
+      "citations": [
+        {
+          "fact_id": "pressure.trace.preempt_seq",
+          "value": 40
+        },
+        {
+          "fact_id": "pressure.trace.rerun_seq",
+          "value": 41
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "explanation": "Jain指数接近1表明调度公平性良好，但仅能说明累计份额的分配情况，不能反映实时行为。WAKE时间测量唤醒到运行的延迟，而启动响应从CREATE到首次RUN更长。有限观察范围可能遗漏饥饿现象。",
+      "citations": [
+        {
+          "fact_id": "pressure.PRIORITY.jain.mean",
+          "value": 0.999968
+        },
+        {
+          "fact_id": "pressure.PRIORITY.wake.mean",
+          "value": 6.202393
+        }
+      ]
+    },
+    {
+      "id": "experiment",
+      "explanation": "建议增加aging机制，观察低优先级任务的尾部等待是否减少。控制变量包括AGING间隔和权重。预期结果为低优先级尾部缩短，但需验证。",
+      "citations": [
+        {
+          "fact_id": "pressure.p31.RR.tail.mean",
+          "value": 1.002596
+        },
+        {
+          "fact_id": "pressure.p31.PRIORITY.tail.mean",
+          "value": 12.403178
+        }
+      ]
+    }
+  ]
+}

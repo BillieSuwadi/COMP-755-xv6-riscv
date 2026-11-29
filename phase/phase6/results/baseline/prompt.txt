@@ -1,0 +1,54 @@
+你是操作系统课程的实验分析助手。用中文作答，每题解释两到三句。使用 JSON 对象 {"answers":[{"id":"题目ID","explanation":"解释","citations":[{"fact_id":"证据编号","value":原数值}]}]}。所有引用的数字从证据逐字复制。正文优先使用证据编号，可概括变化方向。区分观测、机制解释和待验证假设，遇到证据不足时写明。
+
+实验 CPUS=1，每场景每策略 6 次。
+同场景同轮次配对，依次启动 QEMU；每个运行是一个观测单位，标准差为样本标准差。
+时间列的百万 CSR 计数没有换算为秒。累计就绪等待和最长连续就绪区间是不同指标。
+启动 response 是 CREATE→首次 RUN，可能早于设置优先级。
+WAKE→RUN 包含启动门、pause 和其他内核等待，无法单独衡量纯 I/O。
+生命周期 Jain 描述累计份额。固定工作完成不说明运行期间始终公平。
+较小优先级数值先运行。无 aging。有限等待可展示风险；无限饥饿需另行验证。
+仅 CPUS=1、固定工作负载。每组六次用于描述比较，未执行显著性检验。
+
+题目
+- tradeoff：比较 cpu 和 mixed 的等待、周转与最长就绪等待。说明均值为什么会掩盖尾部，mixed 的周转是否同步改善。 引用至少这些证据编号：cpu.RR.wait.mean, cpu.PRIORITY.wait.mean, cpu.RR.tail.mean, cpu.PRIORITY.tail.mean, mixed.paired.turnaround.mean。
+- timeline：利用 pressure 第一轮的事件和优先级31的分组统计，解释为何定时器抢占后仍可能选回高优先级任务，以及低优先级进程最终如何结束。 引用至少这些证据编号：pressure.trace.preempt_seq, pressure.trace.rerun_seq, pressure.trace.low_tail, pressure.trace.low_exit_seq, pressure.p31.RR.tail.mean, pressure.p31.PRIORITY.tail.mean。
+- limits：结合 pressure 的 Jain 和 WAKE 数据解释为何不能据此判定调度过程始终公平、证明无限饥饿或直接衡量纯 I/O 延迟。区分启动响应与唤醒延迟。 引用至少这些证据编号：pressure.PRIORITY.jain.mean, pressure.PRIORITY.wake.mean, pressure.p31.PRIORITY.tail.mean。
+- experiment：基于 pressure 的实测尾部提出一个能检验饥饿缓解效果的后续对照实验，写出控制变量、要测的指标及可以推翻预期的结果。将预测与实测分开。 引用至少这些证据编号：pressure.p31.RR.tail.mean, pressure.p31.PRIORITY.tail.mean。
+
+事实
+cpu.PRIORITY.wait.mean = 5.160962 [百万原始 RISC-V time CSR 计数]
+cpu.PRIORITY.turnaround.mean = 10.351669 [百万原始 RISC-V time CSR 计数]
+cpu.PRIORITY.tail.mean = 10.314487 [百万原始 RISC-V time CSR 计数]
+cpu.PRIORITY.wake.mean = 5.149431 [百万原始 RISC-V time CSR 计数]
+cpu.RR.wait.mean = 10.172031 [百万原始 RISC-V time CSR 计数]
+cpu.RR.turnaround.mean = 15.346436 [百万原始 RISC-V time CSR 计数]
+cpu.RR.tail.mean = 2.00508 [百万原始 RISC-V time CSR 计数]
+cpu.RR.wake.mean = 0.639384 [百万原始 RISC-V time CSR 计数]
+mixed.PRIORITY.wait.mean = 6.042003 [百万原始 RISC-V time CSR 计数]
+mixed.PRIORITY.turnaround.mean = 27.524348 [百万原始 RISC-V time CSR 计数]
+mixed.PRIORITY.tail.mean = 11.924587 [百万原始 RISC-V time CSR 计数]
+mixed.PRIORITY.wake.mean = 0.268557 [百万原始 RISC-V time CSR 计数]
+mixed.RR.wait.mean = 8.836798 [百万原始 RISC-V time CSR 计数]
+mixed.RR.turnaround.mean = 27.447526 [百万原始 RISC-V time CSR 计数]
+mixed.RR.tail.mean = 1.443579 [百万原始 RISC-V time CSR 计数]
+mixed.RR.wake.mean = 0.257825 [百万原始 RISC-V time CSR 计数]
+pressure.PRIORITY.wake.mean = 6.202393 [百万原始 RISC-V time CSR 计数]
+pressure.PRIORITY.jain.mean = 0.999968 [Jain 指数]
+cpu.paired.tail.mean = 8.309407 [百万原始 RISC-V time CSR 计数]
+cpu.paired.turnaround.mean = -4.994767 [百万原始 RISC-V time CSR 计数]
+cpu.paired.wait.mean = -5.011069 [百万原始 RISC-V time CSR 计数]
+mixed.paired.tail.mean = 10.481008 [百万原始 RISC-V time CSR 计数]
+mixed.paired.turnaround.mean = 0.076821 [百万原始 RISC-V time CSR 计数]
+mixed.paired.wait.mean = -2.794795 [百万原始 RISC-V time CSR 计数]
+pressure.p31.PRIORITY.tail.mean = 12.403178 [百万原始 RISC-V time CSR 计数]
+pressure.p31.RR.tail.mean = 1.002596 [百万原始 RISC-V time CSR 计数]
+pressure.trace.preempt_seq = 40 [事件序号]
+pressure.trace.rerun_seq = 41 [事件序号]
+pressure.trace.low_wake_seq = 37 [事件序号]
+pressure.trace.low_run_seq = 70 [事件序号]
+pressure.trace.low_exit_seq = 96 [事件序号]
+pressure.trace.low_tail = 12.496044 [百万原始 RISC-V time CSR 计数]
+pressure PRIORITY 第一轮，PID 5 优先级0，PID 6 优先级31。实验长等待告警阈值为 2000000 原始 CSR 计数。
+
+配置
+[{"name": "equal", "mode": "cpu", "workers": 3, "rounds": 100, "work": 2000000, "sleep_ticks": 0, "priorities": [16, 16, 16]}, {"name": "cpu", "mode": "cpu", "workers": 3, "rounds": 100, "work": 2000000, "sleep_ticks": 0, "priorities": [4, 16, 28]}, {"name": "sleep", "mode": "sleep", "workers": 3, "rounds": 10, "work": 200000, "sleep_ticks": 2, "priorities": [4, 16, 28]}, {"name": "mixed", "mode": "mixed", "workers": 4, "rounds": 20, "work": 10000000, "sleep_ticks": 2, "priorities": [4, 4, 24, 24]}, {"name": "pressure", "mode": "cpu", "workers": 2, "rounds": 240, "work": 2000000, "sleep_ticks": 0, "priorities": [0, 31]}]

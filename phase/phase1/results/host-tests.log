@@ -1,0 +1,15 @@
+test_failed_command_preserves_exit_code_and_log (test_phase_runners.PhaseRunnerTests.test_failed_command_preserves_exit_code_and_log) ... Run directory: /tmp/tmpv429xhzh/20261116T233205Z-d7687b81
+ok
+test_invalid_config_rejected_before_build (test_phase_runners.PhaseRunnerTests.test_invalid_config_rejected_before_build) ... ok
+test_rejects_consistently_wrong_computation (test_phase_runners.PhaseRunnerTests.test_rejects_consistently_wrong_computation) ... ok
+test_rejects_impossible_worker_duration (test_phase_runners.PhaseRunnerTests.test_rejects_impossible_worker_duration) ... ok
+test_timeout_preserves_evidence (test_phase_runners.PhaseRunnerTests.test_timeout_preserves_evidence) ... Run directory: /tmp/tmpmlbabz9d/20261116T233205Z-635a788e
+ok
+test_upstream_failure_archives_full_guest_output (test_phase_runners.PhaseRunnerTests.test_upstream_failure_archives_full_guest_output) ... Run directory: /tmp/tmpi9qb9jli/runs/20261116T233205Z-2e899179
+ok
+test_workloads_repeat_and_preserve_evidence (test_phase_runners.PhaseRunnerTests.test_workloads_repeat_and_preserve_evidence) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 8.153s
+
+OK

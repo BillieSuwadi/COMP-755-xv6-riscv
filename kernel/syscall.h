@@ -21,3 +21,9 @@
 #define SYS_mkdir  20
 #define SYS_close  21
 #define SYS_sync   22
+#define SYS_trace_ctl 23
+#define SYS_trace_info 24
+#define SYS_trace_read 25
+#define SYS_setpriority 26
+#define SYS_getpriority 27
+#define SYS_schedpolicy 28

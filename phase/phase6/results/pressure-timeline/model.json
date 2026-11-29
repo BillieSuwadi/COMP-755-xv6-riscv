@@ -1,0 +1,22 @@
+{
+  "server": {
+    "version": "0.15.4"
+  },
+  "model": {
+    "name": "deepseek-r1:70b",
+    "model": "deepseek-r1:70b",
+    "modified_at": "2026-02-04T21:21:15.232333102-05:00",
+    "size": 42520397873,
+    "digest": "d37b54d01a76512a5adbaa9da4ee1c00833bf2dfefb0d4cc54351ba529e0f4da",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "llama",
+      "families": [
+        "llama"
+      ],
+      "parameter_size": "70.6B",
+      "quantization_level": "Q4_K_M"
+    }
+  }
+}

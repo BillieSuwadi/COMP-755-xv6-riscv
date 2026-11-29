@@ -1,6 +1,8 @@
 #define SBRK_ERROR ((char *)-1)
 
 struct stat;
+struct trace_info;
+struct trace_event;
 
 // system calls
 int fork(void);
@@ -25,6 +27,12 @@ char *sys_sbrk(int, int);
 int pause(int);
 int uptime(void);
 int sync(void);
+int trace_ctl(int, int);
+int trace_info(struct trace_info *);
+int trace_read(struct trace_event *, int, int);
+int setpriority(int);
+int getpriority(void);
+int schedpolicy(void);
 
 // ulib.c
 int stat(const char *, struct stat *);

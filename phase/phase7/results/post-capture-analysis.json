@@ -1,0 +1,25 @@
+{
+  "capture": "20261118T235658Z-2d8114ac",
+  "capture_metadata_sha256": "fe44a0bd54584933c404d19dc2f79388f2f192bffb8dd39ab58da399a1f9bf5a",
+  "analysis_source_sha256": {
+    "phase/phase5/scripts/run.py": "efe563a7846aff61a43f02e1a8cd0b4e7133b19b83393c9ff5dccaad7a54dee8",
+    "phase/phase7/scripts/run.py": "ee0f7579d7cb7d7e6dcbbbf7c318ed5bed769cd3b3b32479ec145e2e9daf1488",
+    "tools/scheduler_rules.py": "9fbc274ffcc18771a92df164ac577e02603e4a4bf9a230a23bb636da42c6ef21",
+    "tools/experiment_stats.py": "5abcb15ec27f4577278194bfc2460048b61e0ff0fe29e2fc8c4dacbf98939932",
+    "tools/metrics.py": "6bfba163d44f06dc8def4cb50ccc25eefa97c9be81cdc7af91fc565320b0243e",
+    "tools/trace_format.py": "ec8ca5f910bb82889227139a5e98c5d7b7a38fb3f227e783a5a527a7ae28578d",
+    "tools/experiment_plots.py": "02b09b20813fc9a296045925f50c79258c0f7c12f6f1553ed87610305368148c"
+  },
+  "replay_script_sha256": "97cf003d91a1e1127812c0de634868b69d09857b0bd6f964fd9c6e950a5c9e40",
+  "changes": [
+    "Check rotation across tied best candidates under AGING",
+    "Summarize each priority delta metric separately",
+    "Treat observed pressure outcomes as results"
+  ],
+  "validated_traces": 90,
+  "analyzed_targets": 360,
+  "analyzed_workers": 270,
+  "observed_wakes": 2698,
+  "statistical_unit": "one fresh QEMU run; paired by case and repetition",
+  "statistics_ddof": 1
+}

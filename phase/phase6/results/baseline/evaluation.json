@@ -1,0 +1,9 @@
+{
+  "passed": false,
+  "errors": [
+    "timeline: missing ['pressure.p31.PRIORITY.tail.mean', 'pressure.p31.RR.tail.mean', 'pressure.trace.low_tail']",
+    "limits: missing ['pressure.p31.PRIORITY.tail.mean']"
+  ],
+  "checked_citations": 12,
+  "semantic_review": "required for explanation and causal claims"
+}

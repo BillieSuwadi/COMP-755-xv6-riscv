@@ -88,6 +88,10 @@ struct proc {
   int killed;           // If non-zero, have been killed
   int xstate;           // Exit status to be returned to parent's wait
   int pid;              // Process ID
+  uint64 trace_session; // inherited experiment identity; protected by p->lock
+  int trace_parent_pid; // immutable birth parent PID, no parent pointer lookup
+  int priority;         // static priority; smaller values run first
+  uint ready_since;     // AGING: tick of the last transition to RUNNABLE
 
   // wait_lock must be held when using this:
   struct proc *parent; // Parent process

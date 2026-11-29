@@ -1,0 +1,17 @@
+{
+  "complete": false,
+  "event_count": 4,
+  "event_counts": {
+    "ATTACH": 1,
+    "CREATE": 1,
+    "READY": 1,
+    "SLEEP": 1
+  },
+  "completed_pids": [],
+  "final_states": {
+    "11": "SLEEPING",
+    "12": "RUNNABLE"
+  },
+  "owner": 11,
+  "dropped": 17
+}

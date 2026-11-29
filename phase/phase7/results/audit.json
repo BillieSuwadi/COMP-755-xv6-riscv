@@ -1,0 +1,130 @@
+{
+  "status": "passed",
+  "counts": {
+    "traces": 90,
+    "events": 15105,
+    "workers": 270,
+    "targets": 360,
+    "wakes": 2698,
+    "host_samples": 3227,
+    "host_monitor_errors": 0
+  },
+  "dropped": 0,
+  "blocks": 30,
+  "policy_order": "all six permutations per case",
+  "load1_range": [
+    1.365234375,
+    2.47412109375
+  ],
+  "external_rv64_qemu_samples": 0,
+  "rule_totals": {
+    "RR": {
+      "priority_checks": 1705,
+      "priority_violations": 0,
+      "tie_rotation_checks": 90,
+      "ignored_priority_choices": 252,
+      "same_pid_reschedules": 185,
+      "timer_preempts": 425,
+      "aged_dispatches": 0,
+      "aging_overrides": 0,
+      "max_age_reduction": 0
+    },
+    "PRIORITY": {
+      "priority_checks": 1779,
+      "priority_violations": 0,
+      "tie_rotation_checks": 90,
+      "ignored_priority_choices": 0,
+      "same_pid_reschedules": 487,
+      "timer_preempts": 413,
+      "aged_dispatches": 0,
+      "aging_overrides": 0,
+      "max_age_reduction": 0
+    },
+    "AGING": {
+      "priority_checks": 1760,
+      "priority_violations": 0,
+      "tie_rotation_checks": 6,
+      "ignored_priority_choices": 0,
+      "same_pid_reschedules": 398,
+      "timer_preempts": 419,
+      "aged_dispatches": 226,
+      "aging_overrides": 42,
+      "max_age_reduction": 31
+    }
+  },
+  "pressure_aging_runs": [
+    {
+      "trial": "trials/013-pressure-1-AGING",
+      "priority_checks": 40,
+      "priority_violations": 0,
+      "tie_rotation_checks": 0,
+      "ignored_priority_choices": 0,
+      "same_pid_reschedules": 28,
+      "timer_preempts": 25,
+      "aged_dispatches": 3,
+      "aging_overrides": 2,
+      "max_age_reduction": 31
+    },
+    {
+      "trial": "trials/027-pressure-2-AGING",
+      "priority_checks": 40,
+      "priority_violations": 0,
+      "tie_rotation_checks": 0,
+      "ignored_priority_choices": 0,
+      "same_pid_reschedules": 28,
+      "timer_preempts": 25,
+      "aged_dispatches": 3,
+      "aging_overrides": 2,
+      "max_age_reduction": 31
+    },
+    {
+      "trial": "trials/035-pressure-3-AGING",
+      "priority_checks": 40,
+      "priority_violations": 0,
+      "tie_rotation_checks": 0,
+      "ignored_priority_choices": 0,
+      "same_pid_reschedules": 28,
+      "timer_preempts": 25,
+      "aged_dispatches": 3,
+      "aging_overrides": 2,
+      "max_age_reduction": 31
+    },
+    {
+      "trial": "trials/046-pressure-4-AGING",
+      "priority_checks": 40,
+      "priority_violations": 0,
+      "tie_rotation_checks": 0,
+      "ignored_priority_choices": 0,
+      "same_pid_reschedules": 28,
+      "timer_preempts": 25,
+      "aged_dispatches": 3,
+      "aging_overrides": 2,
+      "max_age_reduction": 31
+    },
+    {
+      "trial": "trials/072-pressure-5-AGING",
+      "priority_checks": 40,
+      "priority_violations": 0,
+      "tie_rotation_checks": 0,
+      "ignored_priority_choices": 0,
+      "same_pid_reschedules": 28,
+      "timer_preempts": 25,
+      "aged_dispatches": 3,
+      "aging_overrides": 2,
+      "max_age_reduction": 31
+    },
+    {
+      "trial": "trials/086-pressure-6-AGING",
+      "priority_checks": 40,
+      "priority_violations": 0,
+      "tie_rotation_checks": 0,
+      "ignored_priority_choices": 0,
+      "same_pid_reschedules": 28,
+      "timer_preempts": 25,
+      "aged_dispatches": 3,
+      "aging_overrides": 2,
+      "max_age_reduction": 31
+    }
+  ],
+  "checked": "native and source archive hashes, 90 raw transcripts and trace pairs, every process interval partition, checked group/paired statistics, initial disk hashes, QEMU host samples, upstream logs"
+}

@@ -1,0 +1,7 @@
+{
+  "mode": "ollama",
+  "model": "deepseek-r1:70b",
+  "endpoint": "http://127.0.0.1:11434",
+  "status": "evaluation_failed",
+  "runner_sha256": "fdd6b009ef3bd38b8e63925017399fb69ca1b89fdea3b762cee0fe276e64594f"
+}

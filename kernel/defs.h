@@ -183,4 +183,10 @@ void            virtio_disk_rw(struct buf *, int);
 void            virtio_disk_intr(void);
 
 // number of elements in fixed-size array
+// trace.c (p->lock must be held for trace_record)
+void            traceinit(void);
+void            trace_record(struct proc *, int, int, int, int);
+void            trace_owner_exit(struct proc *);
+int             scheduler_policy(void);
+
 #define NELEM(x) (sizeof(x) / sizeof((x)[0]))

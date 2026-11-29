@@ -1,0 +1,10 @@
+case,repetition,mode,workers,rounds,work,sleep_ticks,elapsed_ticks
+cpu,1,cpu,3,100,2000000,0,15
+cpu,2,cpu,3,100,2000000,0,15
+cpu,3,cpu,3,100,2000000,0,15
+sleep,1,sleep,3,10,200000,2,20
+sleep,2,sleep,3,10,200000,2,20
+sleep,3,sleep,3,10,200000,2,20
+mixed,1,mixed,4,20,10000000,2,42
+mixed,2,mixed,4,20,10000000,2,42
+mixed,3,mixed,4,20,10000000,2,42

@@ -1,0 +1,11 @@
+{
+  "priority_checks": 31,
+  "priority_violations": 0,
+  "tie_rotation_checks": 0,
+  "ignored_priority_choices": 11,
+  "same_pid_reschedules": 6,
+  "timer_preempts": 15,
+  "aged_dispatches": 0,
+  "aging_overrides": 0,
+  "max_age_reduction": 0
+}

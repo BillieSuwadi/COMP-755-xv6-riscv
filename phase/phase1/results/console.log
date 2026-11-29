@@ -1,0 +1,128 @@
+qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 1 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+
+xv6 kernel is booting
+
+init: starting sh
+$ schedbench cpu 3 100 2000000 0
+BENCH_BEGIN mode=cpu workers=3 rounds=100 work=2000000 sleep_ticks=0
+WORKER pid=4 role=cpu elapsed_ticks=15 checksum=2901053953
+WORKER pid=5 role=cpu elapsed_ticks=14 checksum=2901053953
+WORKER pid=6 role=cpu elapsed_ticks=13 checksum=2901053953
+BENCH_OK mode=cpu workers=3 elapsed_ticks=15
+$ qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 1 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+
+xv6 kernel is booting
+
+init: starting sh
+$ schedbench cpu 3 100 2000000 0
+BENCH_BEGIN mode=cpu workers=3 rounds=100 work=2000000 sleep_ticks=0
+WORKER pid=4 role=cpu elapsed_ticks=15 checksum=2901053953
+WORKER pid=5 role=cpu elapsed_ticks=14 checksum=2901053953
+WORKER pid=6 role=cpu elapsed_ticks=13 checksum=2901053953
+BENCH_OK mode=cpu workers=3 elapsed_ticks=15
+$ qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 1 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+
+xv6 kernel is booting
+
+init: starting sh
+$ schedbench cpu 3 100 2000000 0
+BENCH_BEGIN mode=cpu workers=3 rounds=100 work=2000000 sleep_ticks=0
+WORKER pid=4 role=cpu elapsed_ticks=15 checksum=2901053953
+WORKER pid=5 role=cpu elapsed_ticks=14 checksum=2901053953
+WORKER pid=6 role=cpu elapsed_ticks=13 checksum=2901053953
+BENCH_OK mode=cpu workers=3 elapsed_ticks=15
+$ qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 1 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+
+xv6 kernel is booting
+
+init: starting sh
+$ schedbench sleep 3 10 200000 2
+BENCH_BEGIN mode=sleep workers=3 rounds=10 work=200000 sleep_ticks=2
+WORKER pid=4 role=sleep elapsed_ticks=20 checksum=13949057
+WORKER pid=5 role=sleep elapsed_ticks=20 checksum=13949057
+WORKER pid=6 role=sleep elapsed_ticks=20 checksum=13949057
+BENCH_OK mode=sleep workers=3 elapsed_ticks=20
+$ qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 1 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+
+xv6 kernel is booting
+
+init: starting sh
+$ schedbench sleep 3 10 200000 2
+BENCH_BEGIN mode=sleep workers=3 rounds=10 work=200000 sleep_ticks=2
+WORKER pid=4 role=sleep elapsed_ticks=20 checksum=13949057
+WORKER pid=5 role=sleep elapsed_ticks=20 checksum=13949057
+WORKER pid=6 role=sleep elapsed_ticks=20 checksum=13949057
+BENCH_OK mode=sleep workers=3 elapsed_ticks=20
+$ qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 1 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+
+xv6 kernel is booting
+
+init: starting sh
+$ schedbench sleep 3 10 200000 2
+BENCH_BEGIN mode=sleep workers=3 rounds=10 work=200000 sleep_ticks=2
+WORKER pid=4 role=sleep elapsed_ticks=20 checksum=13949057
+WORKER pid=5 role=sleep elapsed_ticks=20 checksum=13949057
+WORKER pid=6 role=sleep elapsed_ticks=20 checksum=13949057
+BENCH_OK mode=sleep workers=3 elapsed_ticks=20
+$ qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 1 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+
+xv6 kernel is booting
+
+init: starting sh
+$ schedbench mixed 4 20 10000000 2
+BENCH_BEGIN mode=mixed workers=4 rounds=20 work=10000000 sleep_ticks=2
+WORKER pid=4 role=cpu elapsed_ticks=12 checksum=2901053953
+WORKER pid=6 role=cpu elapsed_ticks=12 checksum=2901053953
+WORKER pid=5 role=sleep elapsed_ticks=40 checksum=2901053953
+WORKER pid=7 role=sleep elapsed_ticks=40 checksum=2901053953
+BENCH_OK mode=mixed workers=4 elapsed_ticks=42
+$ qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 1 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+
+xv6 kernel is booting
+
+init: starting sh
+$ schedbench mixed 4 20 10000000 2
+BENCH_BEGIN mode=mixed workers=4 rounds=20 work=10000000 sleep_ticks=2
+WORKER pid=6 role=cpu elapsed_ticks=12 checksum=2901053953
+WORKER pid=4 role=cpu elapsed_ticks=14 checksum=2901053953
+WORKER pid=5 role=sleep elapsed_ticks=40 checksum=2901053953
+WORKER pid=7 role=sleep elapsed_ticks=40 checksum=2901053953
+BENCH_OK mode=mixed workers=4 elapsed_ticks=42
+$ qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 1 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+
+xv6 kernel is booting
+
+init: starting sh
+$ schedbench mixed 4 20 10000000 2
+BENCH_BEGIN mode=mixed workers=4 rounds=20 work=10000000 sleep_ticks=2
+WORKER pid=4 role=cpu elapsed_ticks=12 checksum=2901053953
+WORKER pid=6 role=cpu elapsed_ticks=12 checksum=2901053953
+WORKER pid=5 role=sleep elapsed_ticks=40 checksum=2901053953
+WORKER pid=7 role=sleep elapsed_ticks=40 checksum=2901053953
+BENCH_OK mode=mixed workers=4 elapsed_ticks=42
+$ qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 1 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+
+xv6 kernel is booting
+
+init: starting sh
+$ schedbench 
+BENCH_ERROR usage: schedbench cpu|sleep|mixed workers rounds work sleep_ticks
+$ schedbench invalid 2 2 1000 1
+BENCH_ERROR usage: schedbench cpu|sleep|mixed workers rounds work sleep_ticks
+$ schedbench cpu 0 2 1000 0
+BENCH_ERROR usage: schedbench cpu|sleep|mixed workers rounds work sleep_ticks
+$ schedbench cpu 9 2 1000 0
+BENCH_ERROR usage: schedbench cpu|sleep|mixed workers rounds work sleep_ticks
+$ schedbench cpu 2 0 1000 0
+BENCH_ERROR usage: schedbench cpu|sleep|mixed workers rounds work sleep_ticks
+$ schedbench cpu 2 2 -1 0
+BENCH_ERROR usage: schedbench cpu|sleep|mixed workers rounds work sleep_ticks
+$ schedbench cpu 2 2 9999999999999999 0
+BENCH_ERROR usage: schedbench cpu|sleep|mixed workers rounds work sleep_ticks
+$ schedbench sleep 2 2 1000 0
+BENCH_ERROR usage: schedbench cpu|sleep|mixed workers rounds work sleep_ticks
+$ schedbench mixed 1 2 1000 1
+BENCH_ERROR usage: schedbench cpu|sleep|mixed workers rounds work sleep_ticks
+$ schedbench cpu 2 2 1000 1
+BENCH_ERROR usage: schedbench cpu|sleep|mixed workers rounds work sleep_ticks
+$ 

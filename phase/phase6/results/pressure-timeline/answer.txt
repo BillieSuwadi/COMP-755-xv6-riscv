@@ -1,0 +1,34 @@
+{
+  "answers": [
+    {
+      "id": "timeline",
+      "explanation": "定时器抢占后，高优先级任务因仍拥有最高优先级而被重新选中。低优先级进程在等待队列中，最终当高优先级任务完成或释放CPU时得以运行并结束。",
+      "citations": [
+        {
+          "fact_id": "pressure.trace.preempt_seq",
+          "value": 40
+        },
+        {
+          "fact_id": "pressure.trace.rerun_seq",
+          "value": 41
+        },
+        {
+          "fact_id": "pressure.trace.low_tail",
+          "value": 12.496044
+        },
+        {
+          "fact_id": "pressure.trace.low_exit_seq",
+          "value": 96
+        },
+        {
+          "fact_id": "pressure.p31.RR.tail.mean",
+          "value": 1.002596
+        },
+        {
+          "fact_id": "pressure.p31.PRIORITY.tail.mean",
+          "value": 12.403178
+        }
+      ]
+    }
+  ]
+}
