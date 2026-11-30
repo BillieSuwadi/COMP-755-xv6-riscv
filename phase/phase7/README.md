@@ -18,10 +18,10 @@ make CPUS=1 SCHED_POLICY=AGING qemu
 
 完整回归需要当前项目的 Git checkout 和历史归档。若在新 checkout 中还原采集源包，还需复制 Phase4 的 `results/tested-source.tar.gz` 和 `results/source-bundle.json`，以及 Phase5 的 `results/`。这些历史文件分别供冻结的 Phase5 回归和 Phase6 输入校验使用。复制历史归档和配置后，按同一命令重新运行即可。
 
-在正式批次之后，可以在指定的新目录中重算分析，无需启动 QEMU。核对脚本校验轨迹、统计、构建来源和上游日志。
+可以直接用仓库中的 `results/` 重算正式批次，将输出写到尚未创建的目录，无需启动 QEMU。核对脚本校验轨迹、统计、构建来源和上游日志。
 
 ```sh
-python3 phase/phase7/reanalyze.py "$PWD" phase/phase7/runs/20261118T235658Z-2d8114ac phase/phase7/runs/offline-replay
+python3 phase/phase7/reanalyze.py "$PWD" phase/phase7/results phase/phase7/runs/offline-replay
 python3 phase/phase7/audit.py "$PWD" phase/phase7/runs/offline-replay
 ```
 

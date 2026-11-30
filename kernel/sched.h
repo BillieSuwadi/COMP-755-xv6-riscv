@@ -1,0 +1,13 @@
+#ifndef XV6_SCHED_H
+#define XV6_SCHED_H
+#define SCHED_RR 0
+#define SCHED_PRIORITY 1
+#define SCHED_AGING 2
+#define AGING_LEVELS_PER_TICK 4
+#define PRIORITY_MIN 0
+#define PRIORITY_MAX 31
+#define PRIORITY_DEFAULT 16
+#ifndef SCHED_POLICY
+#define SCHED_POLICY SCHED_RR
+#endif
+#endif
