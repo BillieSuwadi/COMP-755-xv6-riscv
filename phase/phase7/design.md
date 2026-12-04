@@ -1,7 +1,7 @@
-# Phase7 实验方法
+# Phase 7 Experiment Method
 
-在单 CPU 下比较 RR、静态 Priority 和 Priority + aging。每个调度点按有效优先级选择，数值越小越先运行，同级沿用循环游标。每次进入 RUNNABLE 时记录当前内核 tick。连续就绪等待每增加一 tick，有效优先级降低四级，最低为 0。再次进入就绪状态时重新计时，运行与休眠不累计等待。基础优先级继续用于 getpriority、fork 继承和 trace。31 到 0 需八个就绪 tick；实际派发还受下一个调度点和同级就绪进程影响。
+Compare round-robin (RR), static priority, and priority with aging on a single CPU. At each scheduling point, the lowest effective priority value runs first. Ties use the round-robin cursor. Record the current kernel tick each time a process enters `RUNNABLE`. Each consecutive ready tick reduces its effective priority value by four, down to 0. The timer restarts the next time the process becomes ready, so time spent running or sleeping does not accumulate. The `getpriority` API, `fork` inheritance, and trace continue to use the base priority. A process needs eight ready ticks to move from 31 to 0. Its actual dispatch also depends on the next scheduling point and the other ready processes at the same priority.
 
-采用 Phase5 五个配置，每组六次。每个场景的六轮覆盖三策略的六种排列，同一轮三策略相邻，场景顺序由固定种子打乱。每次重启 QEMU 和恢复相同初始磁盘。先验证接口、轨迹和上游测试，然后串行测量。记录每条失败和未开始项，保留全部正常测量值。
+Use the five Phase 5 configurations, with six runs per scenario and policy. The six rounds per scenario cover all six orders of the three policies. Executions for a given round are adjacent, and a fixed seed shuffles the scenario order. Restart QEMU and restore the same initial disk for every run. Validate the API, traces, and upstream xv6 user tests before collecting measurements serially. Record every failed and unstarted attempt and keep all valid measurements.
 
-按轨迹 tick 重算有效优先级与候选集合，验证老化实际改变选择。主要终点是压力案例优先级 31 的最长连续就绪等待，代价指标为优先级 0 的周转和该场景吞吐。提供同场景同轮次差值、样本标准差、各次取值和时间线。用有限样本描述变化，实验结论限定于该负载及单 CPU。
+Recalculate effective priority and the candidate set from the trace ticks to verify that aging changes dispatch choices. The primary endpoint is the longest continuous ready wait for priority 31 in the pressure scenario. Measure the cost using turnaround at priority 0 and scenario throughput. Report paired differences for the same scenario and round, sample standard deviations, individual run values, and timelines. The observations describe the finite sample, and conclusions apply to this workload on a single CPU.

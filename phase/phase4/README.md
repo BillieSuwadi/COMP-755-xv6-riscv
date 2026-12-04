@@ -1,106 +1,106 @@
-# Phase 4：优先级调度
+# Phase 4: Priority Scheduling
 
-目标：保留 RR，实现有明确规则的静态 Priority，用相同负载、优先级向量和记录口径进行初步对照。规则见 [design.md](design.md)，实际验收结果见 [report.md](report.md)。
+Phase 4 retains round-robin (RR), implements static priority scheduling with explicit rules, and compares the policies using the same workloads, priority vectors, and tracing method. [Design](design.md) · [Acceptance report](report.md)
 
-## 任务清单
+## Task Checklist
 
-- [x] 默认值、范围、方向、继承、exec、同级轮转、抢占、生效时机和无 aging 明确写下。
-- [x] RR/PRIORITY 构建开关及实际内核切换验证，默认保留 RR。
-- [x] 自身 set/getpriority 与策略查询，接口和边界测试。
-- [x] trace schema 2 记录实际策略/优先级及变化事件，继续读取旧 schema 1。
-- [x] worker 完成配置后再统一启动，校验配置、报告值与内核轨迹一致。
-- [x] CPU、休眠、混合、同级轮转、有限压力五场景，两策略各三次。
-- [x] 完整轨迹、最高优先级选择、同级轮转、timer 与长等待证据。
-- [x] 两策略的完整 usertests，Priority 开启记录的额外功能回归。
-- [x] 全部宿主测试、独立审查、结果表、时间线和报告。
+- [x] Document the default, range, priority order, inheritance, exec behavior, round-robin tie handling, preemption, when changes take effect, and the absence of aging.
+- [x] Add RR and PRIORITY build selection, verify actual kernel policy switches, and retain RR as the default.
+- [x] Test the current process's set and get priority calls, policy query, and boundary behavior.
+- [x] Record actual policy, priority, and priority changes in trace schema 2 while preserving schema 1 read support.
+- [x] Start workers together after they finish configuration and cross-check configured, reported, and traced priorities.
+- [x] Run five scenarios three times per policy. The scenarios cover CPU, sleep, mixed work, equal-priority rotation, and finite pressure.
+- [x] Collect complete traces and evidence for highest-priority selection, equal-priority rotation, timer preemption, and long waits.
+- [x] Run the full upstream xv6 user tests for both policies and an additional functional regression run with tracing enabled for PRIORITY.
+- [x] Complete all host tests and independent review and archive results tables, timelines, and the report.
 
-## 调度规则
+## Scheduling Rules
 
-| 规则 | 本版行为 |
+| Rule | Behavior |
 | --- | --- |
-| 优先级 | 0–31，小值优先，默认16 |
-| 设置范围 | 只能修改自己；非法值 -1 且不改变原值 |
-| fork / exec | fork 继承父进程当时值；exec 保留；父进程后续修改不追溯到已有子进程 |
-| Priority 选择 | 每次选择最小优先级的 RUNNABLE 进程 |
-| 同级 | 进程表循环游标轮转 |
-| 抢占 | 现有 timer 抢占保留；唤醒/新建/修改优先级在下一次调度点生效，不额外立即 yield |
-| RR | 原版扫描分支保留，不按优先级排序 |
-| aging | 未实现；持续高优先级就绪可能使低优先级长期等待 |
-| 范围 | 正式验收 CPUS=1；不声称 SMP 严格顺序已验证 |
+| Priority | Integer from 0 to 31, with lower values having higher priority. The default is 16. |
+| Setting a priority | A process may change only its own priority. An invalid value returns -1 and preserves the current priority. |
+| fork / exec | fork inherits the parent's current priority and exec preserves it. Existing children keep their values after later changes by the parent. |
+| PRIORITY selection | Select the RUNNABLE process with the smallest priority value at each scheduling decision. |
+| Equal priorities | Rotate through the process table using a circular cursor. |
+| Preemption | The existing timer preemption remains in effect. Wakeup, creation, and priority changes take effect at the next scheduling point. |
+| RR | The original process table scan ignores priority values. |
+| Aging | With no aging, a low-priority process can wait indefinitely while higher-priority work stays runnable. |
+| Scope | Formal acceptance covers `CPUS=1`. Strict SMP ordering is outside that scope. |
 
-在 C 用户程序中调用 `setpriority(int)`（返回旧值）、`getpriority()` 和 `schedpolicy()`。策略代码为 RR=0、PRIORITY=1，定义在 `kernel/sched.h`。
+In a C user program, call `setpriority(int)` to set the priority and return its previous value, `getpriority()` to read it, and `schedpolicy()` to query the policy. `kernel/sched.h` defines the policy codes as RR=0 and PRIORITY=1.
 
-## 如何运行
+## How to Run
 
-仓库根目录：
+From the repository root, run the commands below.
 
 ```sh
-# 五场景、各三次、两策略；包含接口/构建切换/规则验证及指标和图
+# Run five scenarios three times per policy, with API, build-switching, and rule checks, metrics, and plots
 python3 phase/phase4/scripts/run.py
 
-# 再执行 RR/Priority 各完整 usertests，以及 Priority 开启 tracing 的 usertests
+# Also run the full usertests for RR and PRIORITY, and the PRIORITY usertests with tracing enabled
 python3 phase/phase4/scripts/run.py --upstream-tests
 
-# 全部宿主测试（含真实 QEMU、继承环境变量的策略误标防护）
+# Run all host tests, including real QEMU and checks for policy mislabeling from inherited environment variables
 python3 -m unittest discover -s tests -v
 ```
 
-每次运行在临时源码副本中构建，两个策略从同一份冻结源码复制，镜像独立；每个负载重启 QEMU。可用 `--config PATH`、`--output-root PATH`。默认配置见 [configs/suite.json](configs/suite.json)。
+Each run builds both policies in temporary copies of the same frozen source, with separate images. Each workload starts a fresh QEMU instance. Use `--config PATH` and `--output-root PATH` to set paths. [Default suite configuration](configs/suite.json)
 
-手工运行：
+To run manually, start QEMU with the policy you want to test.
 
 ```sh
 make CPUS=1 SCHED_POLICY=RR qemu
 make CPUS=1 SCHED_POLICY=PRIORITY qemu
 ```
 
-在 xv6 shell 中：
+Then run the following commands in the xv6 shell.
 
 ```text
 schedtest
 tracebench 8192 schedbench cpu 3 100 2000000 0 4,16,28
 ```
 
-`.sched-policy` 记录当前构建选择；改变参数会重编译 proc.o，脚本实际测试 RR→PRIORITY→RR。启动和上游驱动都显式传入策略。Phase 1/2 专用入口现在显式固定 RR，即使外部环境为 PRIORITY 也不会误标。
+`.sched-policy` records the selected build policy. Changing the parameter rebuilds `proc.o`, and the script verifies RR → PRIORITY → RR in practice. The startup and upstream test drivers pass the strategy explicitly. Phase 1 and 2 entry points force RR even if the inherited environment specifies PRIORITY.
 
-## 相同负载与配置屏障
+## Matched Workloads and Configuration Barrier
 
-`schedbench MODE WORKERS ROUNDS WORK SLEEP_TICKS [p0,p1,...]`。省略向量默认全部16；向量必须覆盖所有 worker，取值0–31。新增 ready ACK 保证全部 worker 设置完成才发启动令牌；父进程收集后统一打印 index/priority/校验值。
+The invocation is `schedbench MODE WORKERS ROUNDS WORK SLEEP_TICKS [p0,p1,...]`. Omitting the vector assigns priority 16 to every worker. A supplied vector must include one value from 0 to 31 per worker. The ready ACK barrier lets the parent send start tokens after all workers set their priorities. The parent prints worker indexes, priorities, and check values together after collecting the results.
 
-**首次 RUN 通常在 worker 设置自己优先级之前发生。** 因此出生到首次 RUN 的 response 仍是完整生命周期指标，不能称为“配置优先级后响应”。比较主要结合事件决策、完成时间、就绪等待和最长等待；固定生命周期仍含配置/启动开销。
+**A worker's first RUN usually occurs before it sets its priority.** Response from CREATE to first RUN measures the initial portion of a complete lifecycle, including time before configuration. Interpret the comparison using scheduling decisions, completion times, ready waits, and longest waits. The complete lifecycle still includes configuration and startup overhead.
 
-| 场景 | 配置 |
+| Scenario | Configuration |
 | --- | --- |
-| equal | 3 CPU worker，优先级16/16/16，验证同级轮转 |
-| cpu | 3 CPU worker，优先级4/16/28，固定同量计算 |
-| sleep | 3 计算/休眠 worker，优先级4/16/28 |
-| mixed | CPU/休眠/CPU/休眠，优先级4/4/24/24 |
-| pressure | 2 CPU worker，优先级0/31，有限较长计算，展示低优先级推迟 |
+| equal | Three CPU workers at priorities 16/16/16, used to verify equal-priority rotation |
+| cpu | Three CPU workers at priorities 4/16/28, each doing the same fixed amount of computation |
+| sleep | Three compute-and-sleep workers at priorities 4/16/28 |
+| mixed | CPU/sleep/CPU/sleep workers at priorities 4/4/24/24 |
+| pressure | Two CPU workers at priorities 0/31 with finite, longer computation, used to show low-priority delay |
 
-RR 也应用同一优先级向量，但其选择不按该字段排序；这使两种策略的设置调用、屏障和事件开销保持相同口径。不是将旧 Phase3 的未配置负载直接拿来和新 Priority 比较。
+RR applies the same priority vector and ignores it for selection. Both policy runs therefore include the same priority-setting calls, barrier, and event overhead. The comparison uses newly configured workloads for both policies and retains the earlier Phase 3 workloads as historical results.
 
-## 数据与规则证据
+## Data and Scheduling Evidence
 
-每次 `runs/<编号>/`：
+Each `runs/<run-id>/` directory contains the files below.
 
-- `metadata.json`、`config.json`：源码、工具版本、构建命令、状态与配置。
-- `comparison.csv`：每策略/场景/重复的 worker 指标与规则计数。
-- `process_metrics.csv`：每个完整目标的指标和实际分配优先级。
-- `RR/`、`PRIORITY/`：构建、API、原始输出、CSV、meta、完整性、配置一致性、规则与指标 JSON、首轮 PNG/SVG。
-- `*-priorities.json`：独立报告优先级与 trace CREATE→PRIORITY→EXIT 的一致性证明。
-- `*-rules.json`：观察范围内每次选择的检查、同级轮转、RR 忽略优先级的证据、timer 和同 PID 重选计数。
-- 选择回归时保存对应 usertests 日志；开启 tracing 的海量回归轨迹可能溢出，单独标不可用于指标。
+- `metadata.json` and `config.json` record source, tool versions, build commands, status, and configuration.
+- `comparison.csv` contains worker metrics and rule-check counts by policy, scenario, and repetition.
+- `process_metrics.csv` contains metrics and the actual assigned priority for each complete target.
+- `RR/` and `PRIORITY/` contain build and API records, raw output, CSV and metadata, completeness and configuration checks, rule and metrics JSON, and PNG/SVG plots for the first repetition.
+- `*-priorities.json` cross-checks independently reported priorities against the trace from CREATE through PRIORITY to EXIT.
+- `*-rules.json` checks each observed selection and records equal-priority rotation, RR selections that ignore priorities, timer preemption, and reselection of the same PID.
+- Optional regression runs retain the corresponding upstream xv6 user test logs. High-volume traces with tracing enabled can overflow and are explicitly marked unusable for metrics.
 
-最高优先级检查针对完整被观察集合，不宣称借此观察了整机所有后台进程；本实验使用独立启动的受控 QEMU。轮转检查只用于受控 equal 场景，按 worker 创建 index 对应的进程表顺序核对。所有正常实验必须 dropped=0。
+The highest-priority check covers the complete observed candidate set within a dedicated, controlled QEMU instance. All background processes on the machine are outside the observation scope. Equal-priority rotation is checked only in the controlled equal scenario, using process table order corresponding to worker creation indexes. Every valid normal experiment must have `dropped=0`.
 
-读取结果先检查 metadata.status=passed。失败会保留原始证据，不会生成一份成功的完整比较表。精选结果在 `results/`，新 run 不自动覆盖它。
+Before reading results, check for `metadata.status=passed`. Failures retain raw evidence and suppress publication of a successful complete comparison. Curated data is in `results/`, and new runs use their own directories.
 
-## 如何解读比较
+## Interpreting the Comparison
 
-沿用 Phase3 单位与指标：time 是硬件 CSR 原始计数、ticks 是 uptime，不混用、不自动叫秒；观测运行包含用户态/内核态与记录误差；控制器是截断边界不计算完整指标。worker 份额/Jain 不是整机利用率，也不能证明全程公平。
+Phase 4 uses the Phase 3 units and metric definitions. `time` is raw hardware CSR counts, and `ticks` is uptime ticks. Both retain their original units. Observed runtime includes user time, kernel time, and observation error. The controller has a truncated trace boundary and is excluded from complete lifecycle metrics. Worker shares and Jain's index summarize the observed workers and leave whole-system utilization and fairness during execution outside their scope.
 
-长等待告警阈值默认2,000,000原始计数。有限压力只能显示低优先级延后和长等待，不证明无限饥饿。平均等待下降，也可能伴随最低优先级最长等待上升；告警人数减少不能替代尾部等待检查。
+The default long wait threshold is 2,000,000 raw counts. Finite pressure demonstrates delay and long waits for lower-priority workers. Indefinite starvation would require different evidence. Mean ready wait and the number of alerts can fall while waits for the lowest-priority process grow longer. Inspect the longest waits alongside the alerts.
 
-本阶段每组3次是功能与初步比较，采集期间存在宿主并行验证，不作统计显著性或普遍性能优越性结论；Phase5 再按方法增加重复、控制背景负载并报告变化范围。Phase0 单 CPU crash 限制继续保留。
+The three repetitions per group support functional validation and an initial comparison. Other host validation ran during collection, so the results support neither significance testing nor general claims of better performance. Phase 5 calls for more repetitions, controlled background load, and reported variation. The Phase 0 single-CPU tracing crash limitation still applies.
 
-返回[阶段总览](../README.md)。
+Return to the [phase overview](../README.md).

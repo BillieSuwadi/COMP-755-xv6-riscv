@@ -1,9 +1,9 @@
-# Phase6 离线解读
+# Phase 6 Offline Interpretation
 
-每个数值按原始 CSR 计数除以一百万列示，每场景每策略各六次。
+Values are in millions of raw CSR counts. Each scenario has six runs per policy.
 
-CPU 场景中，RR 到 Priority 的平均等待从 10.172031 变为 5.160962，最长连续就绪等待的运行均值从 2.00508 变为 10.314487。平均等待改善和尾部恶化可以同时出现。
+In the CPU scenario, mean wait fell from 10.172031 with RR to 5.160962 with static priority, while the across-run mean of the longest continuous ready wait increased from 2.00508 to 10.314487. Mean waits can improve while tail waits grow.
 
-压力实验中，优先级31的最长就绪等待从 1.002596 增至 12.403178。第一轮轨迹在序号 40 抢占高优先级任务，随后在序号 41 再次调度它，而低优先级任务最终在序号 96 退出。这组有限运行展示饥饿风险。
+In the pressure scenario, the longest ready wait at priority 31 increased from 1.002596 to 12.403178. In the first-round trace, the high-priority task was preempted at sequence 40 and dispatched again at sequence 41. The low-priority task eventually exited at sequence 96. These finite runs illustrate starvation risk.
 
-可以在相同 CPUS=1、相同负载、相同测量协议下比较静态优先级和带 aging 的优先级，预先记录低优先级最长连续等待与高优先级周转。若前者没有下降，就缺少 aging 缓解该案例尾部等待的证据。
+Compare static priority with priority aging under the same single-CPU setting (`CPUS=1`), workload, and measurement protocol. Specify in advance that the comparison will measure the longest continuous wait for low-priority tasks and turnaround for high-priority tasks. If low-priority waits do not decrease, the experiment supplies no evidence that aging mitigates tail waits in this case.

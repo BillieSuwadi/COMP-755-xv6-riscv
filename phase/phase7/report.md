@@ -1,26 +1,26 @@
-# Phase7 优先级老化实验报告
+# Phase 7 Priority Aging Experiment Report
 
-**在单 CPU 压力场景中，aging 将优先级 31 的最长连续就绪等待均值缩短了 39.6%。优先级 0 的平均周转增加了 9.0%，吞吐差值有正有负。** 六轮配对都出现了低优先级等待缩短和高优先级周转增加。 [逐次配对](results/priority_paired_differences.csv) · [分组统计](results/priority_paired_statistics.csv)
+**In the single-CPU pressure scenario, aging reduced the mean longest continuous ready wait at priority 31 by 39.6%. Mean turnaround at priority 0 increased by 9.0%, and throughput differences varied in sign.** All six pairs showed shorter low-priority waits and longer high-priority turnaround. [Per-round paired differences](results/priority_paired_differences.csv) · [Grouped statistics](results/priority_paired_statistics.csv)
 
-## 压力场景
+## Pressure Scenario
 
-时间指标以百万原始 RISC-V time CSR 计数表示。每格为六次独立 QEMU 运行的均值和样本标准差。吞吐为每百万计数完成的 worker 数，使用 worker 观测窗口。
+Time metrics are in millions of raw RISC-V time CSR counts. The table reports means and sample standard deviations across six independent QEMU runs. Throughput is the number of workers completed per million counts over the worker observation window.
 
-| 指标 | RR | 静态 Priority | Priority + aging |
+| Metric | RR | Static priority | Priority with aging |
 | --- | ---: | ---: | ---: |
-| 优先级 31 最长连续就绪等待 | 1.002313 ± 0.000042 | 12.344587 ± 0.101594 | 7.451595 ± 0.021060 |
-| 优先级 0 周转 | 24.581062 ± 0.458900 | 12.357375 ± 0.101913 | 13.465892 ± 0.159922 |
-| 场景吞吐，六次均值 | 0.080793 | 0.080516 | 0.080561 |
+| Longest continuous ready wait at priority 31 | 1.002313 ± 0.000042 | 12.344587 ± 0.101594 | 7.451595 ± 0.021060 |
+| Turnaround at priority 0 | 24.581062 ± 0.458900 | 12.357375 ± 0.101913 | 13.465892 ± 0.159922 |
+| Scenario throughput, six-run mean | 0.080793 | 0.080516 | 0.080561 |
 
-- Aging 减去静态 Priority。优先级 31 的最长等待差值为 −4.893 ± 0.110 百万计数，六轮范围 −5.049 到 −4.758。优先级 0 的周转差值为 +1.109 ± 0.175，范围 +0.855 到 +1.325。
-- 吞吐均值差约 +0.000045，配对范围为 −0.001125 到 +0.001477。这批样本不足以判断稳定的吞吐变化。
-- RR 的低优先级最长等待仍更短。Aging 的低优先级等待仍超过 Phase5 沿用的两百万计数告警阈值。该策略在这组负载中缓解长等待，饥饿风险仍需在更长或持续到达的负载下研究。
+- Subtracting static priority from aging gives a difference of −4.893 ± 0.110 million counts in the longest wait at priority 31, with a six-round range of −5.049 to −4.758. The turnaround difference at priority 0 was +1.109 ± 0.175, ranging from +0.855 to +1.325.
+- The mean throughput difference was about +0.000045, with paired differences from −0.001125 to +0.001477. This batch is too small to establish a consistent change in throughput.
+- RR still had shorter maximum waits for low-priority workers. With aging, low-priority waits remained above the two-million-count warning threshold retained from Phase 5. Aging reduced long waits for this workload. Longer workloads or workloads with continuous arrivals are needed to study starvation risk.
 
-## 五个场景
+## Five Scenarios
 
-下表先取每次运行所有 worker 中最长的连续就绪等待，再对六次求均值。单位为百万原始 CSR 计数。优先级分组数值以首表为准。
+For each run, take the longest continuous ready wait across all workers, then average those values across six runs. The unit is millions of raw CSR counts. The first table shows the values for each priority group.
 
-| 场景 | RR | 静态 Priority | Priority + aging |
+| Scenario | RR | Static priority | Priority with aging |
 | --- | ---: | ---: | ---: |
 | equal | 2.006 | 2.005 | 2.005 |
 | cpu | 2.005 | 10.312 | 5.431 |
@@ -28,20 +28,20 @@
 | mixed | 1.442 | 11.877 | 5.447 |
 | pressure | 1.003 | 12.345 | 7.452 |
 
-CPU 和混合场景也出现尾部改善。同优先级和休眠场景三种策略的尾部接近。平均周转的变化取决于负载。CPU 场景由静态 Priority 的 10.331 升至 aging 的 11.739，混合场景则由 27.497 降至 26.656。每个场景的逐次数据、均值、中位数、标准差和范围见统计表。 [逐次结果](results/comparison.csv) · [统计表](results/statistics.csv) · [最长等待分布](results/max-ready-wait-distribution.png) · [周转分布](results/turnaround-distribution.png)
+Tail waits also improved in the CPU and mixed scenarios. The three policies had similar tail waits in the equal-priority and sleep scenarios. The change in mean turnaround depended on the workload. From static priority to aging, it rose from 10.331 to 11.739 in the CPU scenario and fell from 27.497 to 26.656 in the mixed scenario. The statistics include individual values, means, medians, standard deviations, and ranges for every scenario. [Per-run results](results/comparison.csv) · [Statistics](results/statistics.csv) · [Longest ready wait distribution](results/max-ready-wait-distribution.png) · [Turnaround distribution](results/turnaround-distribution.png)
 
-## 轨迹如何解释结果
+## What the Traces Show
 
-Aging 每经过一个连续就绪 tick 提升四级，有效优先级最低为 0。获得 CPU 后，下一次进入就绪状态从头计时。并列时沿用循环游标，轨迹继续记录配置的基础优先级。
+Aging improves effective priority by four levels per consecutive ready tick, up to priority 0. Once a process gets CPU time, the timer starts over the next time it becomes ready. Ties use the round-robin cursor, and the trace records the configured base priority.
 
-第一轮 aging 压力轨迹里，基础优先级 31 的 PID 6 在事件 37 唤醒，等到事件 55 被调度。期间经过八个 tick，轨迹原始时间差为 7,449,946。事件 54 刚对优先级 0 的 PID 5 执行定时器抢占，此时 PID 6 的有效优先级已经到 0，可以参与同级选择。六轮 aging 压力实验均观察到老化改变分派。按记录范围重算 aging 的 1,760 次调度候选选择和 6 次受控同级轮转，未发现违反预定规则。 [压力原始轨迹](results/trials/013-pressure-1-AGING/trace.csv) · [Aging 时间线](results/pressure-AGING-timeline.png) · [静态 Priority 时间线](results/pressure-PRIORITY-timeline.png) · [RR 时间线](results/pressure-RR-timeline.png)
+In the first pressure run with aging, PID 6, with base priority 31, woke at event 37 and waited until dispatch at event 55. Eight ticks elapsed, and the raw trace time difference was 7,449,946 counts. At event 54, the timer had just preempted PID 5 at priority 0. PID 6 had reached effective priority 0 and could participate in the round-robin choice among tied processes. Aging changed at least one dispatch in each of the six pressure runs. Recalculating 1,760 aging dispatch choices and six controlled checks of round-robin tie-breaking over the recorded intervals found no violations of the specified rules. [Raw pressure trace](results/trials/013-pressure-1-AGING/trace.csv) · [Aging timeline](results/pressure-AGING-timeline.png) · [Static priority timeline](results/pressure-PRIORITY-timeline.png) · [RR timeline](results/pressure-RR-timeline.png)
 
-## 验证和复现
+## Verification and Reproduction
 
-正式批次为 `20261118T235658Z-2d8114ac`，采集时间 2026-11-19 00:06:22 至 00:11:59 UTC。沿用 Phase5 五个负载及参数，三策略各六次，共 90 次有效测量。每场景覆盖全部六种策略排列。同一冻结源码分别编译，磁盘初始哈希一致，每次重启 QEMU。90 份轨迹共 15,105 条事件，丢失为 0，覆盖 270 个 worker 观测和 360 个完整目标。宿主 3,227 次抽样均未观察到额外的可见 RV64 QEMU，抽样范围受 PID 可见性限制。 [账本](results/attempts.csv) · [源包](results/tested-source.tar.gz) · [采集元数据](results/metadata.json)
+The formal batch, `20261118T235658Z-2d8114ac`, ran from 00:06:22 to 00:11:59 UTC on 2026-11-19. It reused the five Phase 5 workloads and parameters and completed six runs per policy and scenario, for 90 valid measurements. Each scenario covered all six policy orders. Each policy was built separately from the same frozen sources. The initial disk hashes matched, and QEMU restarted for every run. The 90 traces contain 15,105 events with zero drops, covering 270 worker observations and 360 complete traced targets. Across 3,227 host samples, the monitor observed no other visible RV64 QEMU instances. Sampling was limited to visible PIDs. [Attempt ledger](results/attempts.csv) · [Source bundle](results/tested-source.tar.gz) · [Capture metadata](results/metadata.json)
 
-- RR、静态 Priority 和 aging 均通过 75 项完整上游用户测试，也通过调度 API 与轨迹 API 检查。测试后各策略做了一次排除在统计之外的预演。 [RR 上游日志](results/RR/usertests.log) · [Priority 上游日志](results/PRIORITY/usertests.log) · [Aging 上游日志](results/AGING/usertests.log)
-- 采集前 63 项宿主测试通过。审查发现分优先级配对汇总混合了不同指标，以及同级检查漏掉一部分并列候选。修正后，从全部 90 份原始输出复算，按指标分别汇总并验证每组 n=6。预期改善与否作为结果记录。正式采集的 90 条记录全部纳入最终结果。修正后的完整宿主回归 65 项通过。 [复算版本](results/post-capture-analysis.json) · [复算核对](results/audit.json) · [宿主回归](results/post-review-tests.log)
-- 分析结果沿用 Phase5 的生命周期定义及原始计数单位。启动响应和 WAKE 延迟分别测量，Jain 按累计份额计算。六次固定负载比较用于描述观察值。Phase7 验收限于单 CPU、此次负载及四级每 tick 的参数。
+- RR, static priority, and aging each passed all 75 upstream xv6 user tests, along with the scheduling and trace API checks. Each policy then ran one rehearsal excluded from the statistics. [RR upstream log](results/RR/usertests.log) · [Static priority upstream log](results/PRIORITY/usertests.log) · [Aging upstream log](results/AGING/usertests.log)
+- Before capture, all 63 host tests passed. Review found that the paired summaries by priority mixed different metrics and that the tie-breaking check missed some tied candidates. After fixing these issues, the analysis was recalculated from all 90 raw outputs, metrics were summarized separately, and each group was verified to have `n=6`. Results record whether the expected improvement occurred. All 90 captures contributed to the final results. The full host regression suite passed 65 tests after the fixes. [Recalculation version](results/post-capture-analysis.json) · [Recalculation audit](results/audit.json) · [Host regression log](results/post-review-tests.log)
+- The analysis uses Phase 5's lifecycle definitions and raw count units. Startup response and wake-to-run delay are measured separately, and Jain's index uses cumulative shares. The six runs per fixed workload describe the observed results. Phase 7 acceptance applies to a single CPU, these workloads, and the four-levels-per-tick setting.
 
-复现入口和历史依赖见阶段说明。采集源包对应当时运行版本，最终分析的源文件哈希单独记录。 [复现命令](README.md)
+The phase README gives the reproduction commands and historical dependencies. The source bundle captures the version used for collection, and the hashes for the final analysis sources are recorded separately. [Reproduction commands](README.md)

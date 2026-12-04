@@ -1,30 +1,30 @@
-# Phase 5：重复对比与可视化
+# Phase 5 Repeated Comparisons and Visualization
 
-状态：CPUS=1验收通过，60次正式测量、每组n=6，56项回归通过。正式结果见[报告](report.md)。本阶段只新增宿主实验工具，不修改Phase4的native实现。
+Phase 5 passed acceptance on a single CPU (`CPUS=1`), with 60 formal measurements, `n=6` per group, and 56 passing regression tests. This phase added host-side experiment tools and used the Phase 4 native implementation unchanged. [Formal report](report.md)
 
-目标：相同负载/优先级向量、CPUS=1，比较保留的RR分支与静态Priority分支；默认每组6次、五场景两策略共60次、30个配对。报告每次值、样本标准差、范围、配对差值及低优先级代价。
+Compare the retained round-robin (RR) branch with the static priority branch using the same workloads and priority vectors on one CPU. The default is six runs per group, giving 60 runs across five scenarios and two policies, and 30 matched pairs. Report individual values, sample standard deviations, ranges, paired differences, and costs to low-priority workers.
 
 ```sh
 python3 phase/phase5/scripts/run.py --preflight-tests
 ```
 
-先完整回归，再分别编译、检查API、进行明确排除的rehearsal；随后按预先保存的固定种子顺序串行测量。不要在测量期间另开QEMU或运行集成测试。每次新建guest并恢复相同初始fs.img；不自动重试或删除失败样本。结果写入新的runs目录，不覆盖results。
+Run the full regression suite first. Then build each policy, check its APIs, and run a rehearsal explicitly excluded from the results. Collect measurements serially in the previously saved order generated from a fixed seed. Keep other QEMU instances and integration tests out of the measurement window. Each run starts a fresh guest and restores the same initial `fs.img`. Failed runs are retained without automatic retries. Outputs go into a new `runs/` directory, preserving `results/`.
 
-锁覆盖preflight；测试中只有显式smoke子进程可通过继承的已锁FD使用同一reservation。即使缺少工具/测试失败，也保留所有计划not_started条目。指标/WAKE/压力证据后处理失败会回写对应trial与账本，绘图错误则属于整批失败。
+The workspace lock covers preflight. Only explicitly allowed smoke-test subprocesses may share the reservation by inheriting the locked file descriptor. All planned `not_started` entries are retained even if tools are missing or tests fail. Post-processing errors in metrics, WAKE pairing, or pressure evidence are written back to the affected trial and ledger. A plotting error fails the entire batch.
 
-源包包含native、工具、脚本、测试、配置和Phase2/3被测试读取的历史输入。复现时将其解包到同一上游xv6版本的独立Git checkout中，再运行上述命令；源包不含.git，宿主仍需已安装工具链和Matplotlib。HEAD仅为背景，实际版本由source-bundle.json中的哈希定义。
+The source bundle contains native sources, tools, scripts, tests, configuration, and historical inputs read by Phase 2 and Phase 3 tests. To reproduce, unpack it into a separate Git checkout of the same upstream xv6 version and run the command above. The bundle excludes `.git`, and the host still needs the toolchain and Matplotlib installed. The hashes in `source-bundle.json` identify the tested version. `HEAD` is recorded for context.
 
-`--config PATH`指定配置；正式配置必须保留五个Phase4负载、至少5次。`--smoke`允许较小配置用于诊断，但metadata.formal=false，不能作为正式验收证据。`--output-root PATH`改变输出位置。
+Use `--config PATH` to specify a configuration. Formal configurations must retain the five Phase 4 workloads and use at least five repetitions. The `--smoke` flag allows smaller diagnostic configurations, sets `metadata.formal=false`, and produces diagnostic runs only. Use `--output-root PATH` to change the output location.
 
-- [实验协议](design.md)、[实施任务](implementation-plan.md)、[默认配置](configs/suite.json)。
-- [运行入口](scripts/run.py)：冻结/构建/串行采集、验证、后处理。
-- [统计](../../tools/experiment_stats.py)：运行顺序、描述统计、匹配差值、WAKE配对。
-- [宿主观测与锁](../../tools/host_observer.py)、[分布图](../../tools/experiment_plots.py)。
-- [测试](../../tests/test_phase5.py)：字面量统计、配对、失败保留、锁、监控和真实QEMU smoke。
-- [正式结果](results/statistics.csv)、[逐次值](results/comparison.csv)、[分优先级结果](results/priority_statistics.csv)、[逐条核对](results/manual-check.md)、[复算证据](results/audit.json)。
+- [Experiment protocol](design.md) · [Implementation plan](implementation-plan.md) · [Default configuration](configs/suite.json)
+- The runner freezes and builds the sources, collects measurements serially, validates runs, and post-processes the results. [Runner](scripts/run.py)
+- The statistics module handles run ordering, descriptive statistics, matched differences, and WAKE pairing. [Statistics](../../tools/experiment_stats.py)
+- [Host monitoring and locking](../../tools/host_observer.py) · [Distribution plots](../../tools/experiment_plots.py)
+- Tests cover statistics against known values, pairing, failure retention, locking, monitoring, and a real QEMU smoke run. [Tests](../../tests/test_phase5.py)
+- [Formal statistics](results/statistics.csv) · [Per-run values](results/comparison.csv) · [Statistics by priority](results/priority_statistics.csv) · [Manual spot checks](results/manual-check.md) · [Recalculation evidence](results/audit.json)
 
-每个trial保存console/output、trace.csv/meta、独立worker身份/优先级证据、规则检查、metrics、wake配对、host-samples与trial UTC/镜像哈希。attempts.csv记录全部计划运行的valid/failed/not_started；任一无效则整批failed且不发布完整统计。
+Each trial saves console and program output, trace CSV and metadata, independent worker identity and priority evidence, rule checks, metrics, WAKE pairs, host samples, trial UTC timestamps, and image hashes. `attempts.csv` records `valid`, `failed`, or `not_started` for every planned run. Any invalid run fails the batch and prevents publication of complete statistics.
 
-读取顺序：report.md → statistics.csv → comparison.csv → priority_statistics.csv → paired_statistics.csv → 具体trial。statistics中n指独立QEMU运行，标准差ddof=1；空白是缺失，不是0。图表每个点对应一次运行，第一轮时间线预先指定，不按结果挑选。时间为原始CSR计数（图中除以百万），不是秒。response是CREATE到首次RUN；WAKE延迟包括gate/pause/其他内核唤醒，不称纯I/O延迟。
+Start with `report.md`, then read `statistics.csv`, `comparison.csv`, `priority_statistics.csv`, `paired_statistics.csv`, and the individual trials. In the statistics, `n` counts independent QEMU runs, sample standard deviations use `ddof=1`, and blank cells denote missing values. Each plotted point represents one run. The timelines use the first round, selected in advance. Time uses raw CSR counts, scaled by one million in the plots. A clock conversion is required to express those counts in seconds. Response measures CREATE to the first RUN. WAKE delay includes gates, pauses, and other kernel wakeups, so it covers several kinds of waits beyond I/O.
 
-返回[阶段总览](../README.md)。
+[Back to the phase overview](../README.md)

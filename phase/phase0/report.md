@@ -1,27 +1,27 @@
-# Phase 0：环境与原版 xv6 基线验证
+# Phase 0: Environment and Upstream xv6 Baseline Verification
 
-[任务与复验入口](README.md) · [阶段总览](../README.md)
+[Tasks and verification commands](README.md) · [Phase overview](../README.md)
 
-以下是首次运行的历史记录。五份原始日志现已归档到 [runs/initial-baseline/](runs/initial-baseline/metadata.json)，并记录 SHA-256；历史缺失的精确起止时间不补造。
+This report records the initial run. The archive holds the five original logs and their SHA-256 checksums. The exact start and end times are unknown. [Initial baseline archive](runs/initial-baseline/metadata.json)
 
-验证日期：2026-11-16（America/New_York）。本次仅执行交接文档 Phase 0。
+Verification took place on 2026-11-16 (America/New_York) and covered Phase 0 of the handoff document.
 
-## 环境与源码
+## Environment and Source
 
-- Ubuntu 26.04.1 LTS (Resolute Raccoon)，x86_64。
-- `uname -a`：`Linux UR2080374L1V28SNXHG 7.0.0-38-generic #38-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep 4 09:10:14 UTC 2026 x86_64 GNU/Linux`。
-- 仓库目录：`/home/biolab_374/CLionProjects/COMP-755-xv6-riscv`，归当前用户 `biolab_374` 所有。
-- 原版提交：`fa2ddcb7ca87a77af579380a6eafd5aff163b44f`。
-- 首次检查时分支为 `riscv`，跟踪文件无修改，只有未跟踪的 `.idea/`；该目录已保留。
-- 已通过 `git ls-remote https://github.com/mit-pdos/xv6-riscv.git refs/heads/riscv` 核对，返回上述同一提交，无需重复 clone。
-- `origin`：`https://github.com/BillieSuwadi/COMP-755-xv6-riscv.git`（保留）。
-- `upstream`：`https://github.com/mit-pdos/xv6-riscv.git`（本次补充）。
-- 基线分支：`project/baseline`；注释标签：`baseline-xv6-verified`，指向上述原版提交。
-- 未修改 `kernel/`、`user/`、Makefile 或上游测试脚本。未安装 Conda/分析器/LLM 依赖，未实现 tracing 或新调度算法。
+- Ubuntu 26.04.1 LTS (Resolute Raccoon), x86_64.
+- `uname -a` reported `Linux UR2080374L1V28SNXHG 7.0.0-38-generic #38-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep 4 09:10:14 UTC 2026 x86_64 GNU/Linux`.
+- The repository was at `/home/biolab_374/CLionProjects/COMP-755-xv6-riscv` and belonged to the current user, `biolab_374`.
+- The upstream commit was `fa2ddcb7ca87a77af579380a6eafd5aff163b44f`.
+- The initial inspection found the `riscv` branch with all tracked files clean. The only untracked directory was `.idea/`, which was retained.
+- `git ls-remote https://github.com/mit-pdos/xv6-riscv.git refs/heads/riscv` returned the same commit, so the existing clone was reused.
+- The existing `origin` remote remained `https://github.com/BillieSuwadi/COMP-755-xv6-riscv.git`.
+- The run added `https://github.com/mit-pdos/xv6-riscv.git` as the `upstream` remote.
+- The baseline branch is `project/baseline`. The annotated tag `baseline-xv6-verified` points to the upstream commit above.
+- `kernel/`, `user/`, the Makefile, and the upstream test scripts were unchanged. The work required no Conda, analyzer, or LLM dependencies and added no tracing or scheduling algorithms.
 
-## 工具版本
+## Tool Versions
 
-| 命令 | 已验证版本 |
+| Command | Verified version |
 | --- | --- |
 | `git --version` | 2.53.0 |
 | `make --version` | GNU Make 4.4.1 |
@@ -31,9 +31,9 @@
 | `qemu-system-riscv64 --version` | 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.3) |
 | `gdb-multiarch --version` | Ubuntu 17.1-2ubuntu1, 17.1 |
 
-Python 3.14.3、Perl 5.40.1、bc 1.07.1 已有。首次检查缺少交叉工具链、QEMU 和 GDB，用户随后在本机终端完成安装；未对 Git、项目文件或 Conda 使用 sudo。
+Python 3.14.3, Perl 5.40.1, and bc 1.07.1 were already installed. The initial inspection found that the cross-toolchain, QEMU, and GDB were missing. The user installed them in a local terminal. Git, project files, and Conda required no `sudo`.
 
-安装命令：
+The user ran these installation commands.
 
 ```sh
 sudo apt-get update
@@ -41,7 +41,7 @@ sudo apt-get install -y build-essential gcc-riscv64-unknown-elf \
   binutils-riscv64-unknown-elf qemu-system-riscv gdb-multiarch bc
 ```
 
-## 构建与启动证据
+## Build and Boot Evidence
 
 ```sh
 make clean
@@ -50,10 +50,10 @@ make fs.img
 make CPUS=1 qemu
 ```
 
-干净构建及镜像构建退出码均为 0。默认 `make` 目标构建内核，额外的 `make fs.img` 构建用户程序和镜像。
-链接器分别针对 `kernel/kernel`、`user/_forktest` 报告 LOAD 段有 RWX 权限的 warning；没有编译错误，未为消除警告修改上游源码。
+The clean build and disk-image build both exited with status 0. The default `make` target builds the kernel. The additional `make fs.img` step builds the user programs and disk image.
+The linker emitted warnings about LOAD segments with RWX permissions for `kernel/kernel` and `user/_forktest`. Compilation finished without errors, and the upstream sources were left as written.
 
-实际 QEMU 命令包括 `-machine virt -bios none -m 128M -smp 1 -nographic`，启动输出：
+The actual QEMU command included `-machine virt -bios none -m 128M -smp 1 -nographic`. The console showed the successful boot and fork test.
 
 ```text
 xv6 kernel is booting
@@ -64,25 +64,25 @@ fork test OK
 $
 ```
 
-使用 Ctrl-A、x 正常退出 QEMU。
+Ctrl-A followed by x exited QEMU normally.
 
-## 上游测试证据
+## Upstream Test Evidence
 
-| 命令 | 结果 |
+| Command | Result |
 | --- | --- |
-| xv6 shell 中的 `forktest`，CPUS=1 | `fork test OK` |
-| `CPUS=1 python3 test-xv6.py usertests` | 退出码 0；75 个测试，包含慢速测试；`ALL TESTS PASSED` |
-| `CPUS=1 python3 test-xv6.py crash` | 退出码 1；日志恢复触发未命中，20 次尝试后 `FAIL`；后续孤儿测试未执行 |
-| `CPUS=3 python3 test-xv6.py crash` | 退出码 0；日志恢复及两项孤儿文件恢复均 `OK` |
-| CPUS=1 单独运行 forphan、dorphan（命令见下） | 退出码 0；两项孤儿文件恢复均 `OK` |
+| `forktest` in the xv6 shell with CPUS=1 | `fork test OK` |
+| `CPUS=1 python3 test-xv6.py usertests` | Exit status 0. All 75 tests, including the slow tests, completed with `ALL TESTS PASSED`. |
+| `CPUS=1 python3 test-xv6.py crash` | Exit status 1. No log recovery trigger was observed, and the test reported `FAIL` after 20 attempts. The subsequent orphan tests were skipped. |
+| `CPUS=3 python3 test-xv6.py crash` | Exit status 0. Log recovery and both orphan file recovery checks reported `OK`. |
+| Separate CPUS=1 run of `forphan` and `dorphan` (shown below) | Exit status 0. Both orphan file recovery checks reported `OK`. |
 
-单 CPU 孤儿测试的实际命令：
+The single-CPU orphan tests used this command.
 
 ```sh
 CPUS=1 python3 test-xv6.py '^test_(forphan|dorphan)$'
 ```
 
-完整 usertests 的末尾输出：
+The full `usertests` run ended with the following output.
 
 ```text
 test bigdir: OK
@@ -94,11 +94,11 @@ test outofinodes: ialloc: no inodes
 ALL TESTS PASSED
 ```
 
-非法地址、磁盘用尽和 inode 用尽测试会主动触发内核诊断；测试驱动最终检查结果为通过。
+The invalid-address, disk exhaustion, and inode exhaustion tests deliberately trigger kernel diagnostics. The test driver's final result was a pass.
 
-单 CPU 日志恢复失败的已知限制：上游 `crash_log()` 在发送 `logstress` 后固定等待两秒再强制终止 QEMU；`test_log()` 要求随后启动时观察到 `^recovering`，最多尝试 20 次。本次 CPUS=1 没有命中该条件。相同源码在上游默认 CPUS=3 下第 4 次尝试观察到日志恢复，整个 crash 套件通过。该对照说明测试触发对配置/时序敏感，但尚未证明单 CPU 未触发的具体原因；不能将 CPUS=3 通过表述为 CPUS=1 crash 通过。未修改测试等待时间、内核或调度器。
+The upstream `crash_log()` function sends `logstress`, waits two seconds, and forcibly stops QEMU. The `test_log()` function tries up to 20 times to observe `^recovering` on the next boot. The `CPUS=1` run never met that condition. With the same source and the upstream default of `CPUS=3`, log recovery occurred on the fourth attempt and the full crash suite passed. The comparison shows that the trigger depends on configuration or timing. The cause of the single-CPU failure remains unknown, and the passing result applies to `CPUS=3`. The test wait times, kernel, and scheduler were left as written.
 
-原始运行日志位于本机临时目录（不会随 Git clone 保留）：
+The original run logs were in the local temporary directory. A Git clone does not preserve these paths.
 
 - `/tmp/xv6-phase0-build.log`
 - `/tmp/xv6-phase0-usertests.log`
@@ -106,13 +106,13 @@ ALL TESTS PASSED
 - `/tmp/xv6-phase0-crash-cpus3.log`
 - `/tmp/xv6-phase0-orphans-cpus1.log`
 
-基线具备干净构建、单 CPU 启动和完整 usertests 通过的证据；上游 CI 默认 CPU 配置的 crash 套件也通过。单 CPU crash 日志触发限制如上，尚未关闭。后续实现应从基线另建功能分支；本次停在 Phase 0。
+The baseline evidence covers a clean build, a single-CPU boot, the full `usertests` suite, and the crash suite under the upstream CI default CPU configuration. The single-CPU crash log trigger remains unresolved. Later implementation should start on a feature branch based on this baseline. This run ended at Phase 0.
 
 
-## 目录整理后的复验
+## Verification After Directory Reorganization
 
-运行编号：`20261116T232437Z-7c56e986`。执行 `python3 phase/phase0/scripts/run.py --suite usertests`，从原版标签导出源码，临时构建，CPUS=1 启动、forktest 及完整 75 项 usertests 均通过，脚本退出码 0。
+Run `20261116T232437Z-7c56e986` executed `python3 phase/phase0/scripts/run.py --suite usertests`. The script exported the source from the upstream baseline tag and built it in a temporary directory. Booting with `CPUS=1`, `forktest`, and all 75 tests in `usertests` passed. The script exited with status 0.
 
-精选证据：[元数据与源码清单](results/verification.json)、[启动与 forktest](results/console.log)、[完整 usertests](results/usertests.log)。本轮未选择 crash，历史单 CPU crash 限制仍未关闭。
+The rerun covered the selected user tests. The historical single-CPU crash limitation remains open. [Metadata and source manifest](results/verification.json), [Boot and fork test](results/console.log), [Full upstream user tests](results/usertests.log)
 
-最终宿主脚本修正后再次运行默认 smoke，运行编号 `20261116T233014Z-c7da3b4a`，退出码 0；[最终 smoke 元数据](results/smoke-metadata.json)。
+After the final host script correction, the default smoke test passed in run `20261116T233014Z-c7da3b4a` with exit status 0. [Final smoke test metadata](results/smoke-metadata.json)

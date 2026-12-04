@@ -1,45 +1,45 @@
-# Phase 0：环境与原版基线
+# Phase 0: Environment and Upstream Baseline
 
-目标：确认官方原版 xv6 可以构建、启动和执行上游测试，保存后续判断回归问题所需的证据。
+Confirm that unmodified upstream xv6 builds, boots, and runs its upstream tests. Preserve the evidence needed to identify regressions in later phases.
 
-## 任务与状态
+## Tasks and Status
 
-- [x] 记录 Ubuntu、工具版本、仓库来源和权限。
-- [x] 固定官方原版提交和 `baseline-xv6-verified` 标签。
-- [x] 干净构建，CPUS=1 启动，执行 forktest 和完整 usertests。
-- [x] 将首次验证的五份日志从 `/tmp` 归档，保存校验和及历史结果。
-- [x] 提供可重复执行的基线验证入口，失败时返回非零。
-- [ ] 进一步定位单 CPU 日志 crash 测试未触发恢复的具体原因。
+- [x] Record the Ubuntu version, tool versions, repository source, and permissions.
+- [x] Pin the upstream commit and the `baseline-xv6-verified` tag.
+- [x] Perform a clean build, boot with `CPUS=1`, and run `forktest` and the full `usertests` suite.
+- [x] Archive the five logs from the initial verification in `/tmp`, preserving checksums and historical results.
+- [x] Provide a repeatable baseline verification command that returns a nonzero status on failure.
+- [ ] Determine why the single-CPU crash test failed to trigger log recovery.
 
-验收状态：核心验证通过，带有已知 crash 测试限制。不得表述为所有配置、所有测试全部通过。
+The core checks passed. The crash test has a known limitation, so the result applies only to the configurations and tests that passed.
 
-## 如何运行
+## How to Run
 
-从仓库根目录执行，默认 CPU 数量为 1：
+Run these commands from the repository root. The default CPU count is 1.
 
 ```sh
-# 工具检查、make clean、make、make fs.img、启动和 forktest
+# Check tools, run make clean, make, and make fs.img, then boot and run forktest
 python3 phase/phase0/scripts/run.py
 
-# 以上步骤 + 完整 usertests（含慢速测试）
+# Run the same steps plus the full usertests suite, including slow tests
 python3 phase/phase0/scripts/run.py --suite usertests
 
-# 完整上游验证；单 CPU crash 可能重现已知失败
+# Run all upstream checks. The crash test may reproduce the known single-CPU failure.
 python3 phase/phase0/scripts/run.py --suite all --cpus 1
 
-# 与上游默认 CPU 配置对照
+# Compare against the upstream default CPU configuration
 python3 phase/phase0/scripts/run.py --suite crash --cpus 3
 ```
 
-脚本核对基线标签指向记录中的官方提交，随后通过 `git archive` 导出该源码，在临时目录构建，**不会把新增 schedbench 当成原版基线的一部分**。不会安装软件、创建标签、改动 Git 暂存区或推送远程。
+The script verifies that the baseline tag points to the recorded upstream commit. It uses `git archive` to export that source and builds it in a temporary directory. **The baseline archive predates the addition of `schedbench`.** The script leaves software installation, tag creation, Git staging, and remote pushes to the operator.
 
-运行需要 Git、Make、宿主 GCC、RISC-V GCC/binutils、QEMU、GDB、Perl 和 bc。测试通常需要几分钟；单个上游测试驱动最多等待 900 秒，并保留驱动自身更短的超时。返回码 0 为选定套件通过，1 为失败；all 会尝试执行两类上游测试并汇总失败。
+The run requires Git, Make, host GCC, RISC-V GCC and binutils, QEMU, GDB, Perl, and bc. Tests typically take a few minutes. The script waits at most 900 seconds per upstream test driver and honors any shorter timeout set by the driver itself. Exit status 0 indicates that the selected suite passed, and 1 indicates failure. The `all` option attempts both kinds of upstream tests and summarizes failures.
 
-## 产物和问题排查
+## Artifacts and Troubleshooting
 
-- [report.md](report.md)：首次验证的完整报告和后续复验入口。
-- [runs/initial-baseline/metadata.json](runs/initial-baseline/metadata.json)：历史日志来源、校验和、已知退出码；不是一次新运行。
-- 每次 `runs/<运行编号>/`：`metadata.json`、`os-release.txt`、构建日志、`console.log` 和选定的上游测试日志。
-- `results/verification.json`：本次整理时实际执行的复验结果索引。
+- The full initial verification report includes commands for rerunning the checks. [report.md](report.md)
+- The initial run metadata records the sources of the historical logs, their checksums, and known exit codes. [metadata.json](runs/initial-baseline/metadata.json)
+- Each `runs/<run-id>/` directory contains `metadata.json`, `os-release.txt`, build logs, `console.log`, and the logs from the selected upstream tests.
+- `results/verification.json` indexes the verification runs performed during the documentation cleanup.
 
-对 crash 问题下一步应先采集断电前和重启后的完整控制台，确认负载执行情况及恢复触发条件；在原版上做有记录的单 CPU/多 CPU 对照。不得通过忽略失败、仅延长超时或修改内核来把基线标成通过。本入口保持上游测试脚本原样，尚未实现额外 crash 诊断采集。
+To investigate the crash test, first capture the full console before simulated power loss and after reboot. Check how the workload ran and whether the recovery trigger conditions were met. Record a comparison between single-CPU and multi-CPU runs on the upstream source. A passing result requires the original test to pass as written. Ignoring failures, extending timeouts alone, or modifying the kernel would invalidate that result. The current command runs the upstream scripts as written. Additional crash diagnostics remain to be implemented.

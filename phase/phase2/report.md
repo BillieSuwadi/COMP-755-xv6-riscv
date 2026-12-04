@@ -1,79 +1,79 @@
-# Phase 2 实验与验收报告
+# Phase 2 Experiment and Acceptance Report
 
-[任务与运行方法](README.md) · [设计](design.md) · [精选汇总](results/summary.csv)
+[Tasks and run instructions](README.md) · [Design](design.md) · [Selected summary](results/summary.csv)
 
-验证日期：2026-11-16 美国东部时间（运行编号使用 UTC，日期为 2026-11-17）。
+Verification took place on 2026-11-16 US Eastern time. Run IDs use UTC and show the date as 2026-11-17.
 
-## 结论
+## Results
 
-Phase 2 在 CPUS=1 范围内完成：实现了实验子树调度记录、拥有者控制、安全导出及完整性检查；保持原版 RR 选择顺序，没有优先级调度或 Phase 3 指标引擎。当前可进入 Phase 3 的轨迹解析与指标验证。
+Phase 2 passed acceptance with `CPUS=1`. It implemented process-subtree scheduling traces, owner controls, safe export, and integrity checks, preserving upstream round-robin (RR) selection order. Priority scheduling and the Phase 3 metrics engine were outside this phase. The verified traces are ready for parsing and metric validation in Phase 3.
 
-最终正常实验运行编号：`20261117T005258Z-0f98b0cb`。API 测试通过，小样例与三类负载各三次（共 10 份完整轨迹）通过；全部正常轨迹 dropped=0。另有一份故意溢出轨迹，正确拒绝其作为正常数据。
+The final normal experiment used run `20261117T005258Z-0f98b0cb`. The API tests passed. The small example and three repetitions of each of the three workloads passed, producing 10 complete traces. Every normal trace reported `dropped=0`. The validator correctly rejected a separate, deliberately overflowing trace as incomplete.
 
-## 实际产出
+## Artifacts
 
-- 内核最大 8192 条、保留前缀的记录缓冲区，默认关闭。
-- CREATE、READY、RUN、PREEMPT、SLEEP、WAKE、EXIT，另用 ATTACH 明确控制器边界。
-- trace_ctl/info/read 系统调用；停止后分批 copyout，不暴露可写内核内存。
-- tracebench 导出、tracecase 小样例、tracetest 接口与边界测试。
-- 按序号、时间、状态链、单 CPU RUNNING 排他性和完整目标 PID 集合进行校验。
-- 每次独立日志、参数、源码/运行工具 SHA-256；修改前的可构建源码保存于 [pre-phase2-source.tar.gz](results/pre-phase2-source.tar.gz)，校验和见 [pre-phase2-metadata.json](results/pre-phase2-metadata.json)。未提交源码的 HEAD 不是实际代码的完整标识。
+- The kernel's trace buffer holds up to 8192 events, preserves the recorded prefix on overflow, and is disabled by default.
+- Trace events include CREATE, READY, RUN, PREEMPT, SLEEP, WAKE, and EXIT, plus ATTACH to mark the controller boundary.
+- The `trace_ctl`, `trace_info`, and `trace_read` system calls support batched `copyout` after STOP, keeping kernel memory inaccessible to user writes.
+- `tracebench` exports the trace, `tracecase` provides a small example, and `tracetest` tests the interface and boundaries.
+- Validation checks sequence numbers, timestamps, state chains, at most one RUNNING process on the CPU, and the complete set of target PIDs.
+- Each run has independent logs, parameters, and SHA-256 checksums for the source and run tools. The pre-change archive contains buildable source, and the corresponding metadata records its checksum. The actual manifest identifies source changes beyond the commit recorded by `HEAD`. [Source archive](results/pre-phase2-source.tar.gz), [Archive metadata](results/pre-phase2-metadata.json)
 
-## 正常负载实验
+## Normal Workload Experiments
 
 ```sh
 python3 phase/phase2/scripts/run.py
 ```
 
-使用与 Phase 1 相同的负载参数，全部 CPUS=1；每次重复重新启动 QEMU。
+The runs used the same workload parameters as Phase 1 with `CPUS=1`. Each repetition started a fresh QEMU instance.
 
-| 负载 | 三次事件数 | 每次完整目标进程数 | 三次丢失数 | 三次 PREEMPT 事件数 | 负载内部整体经过 tick |
+| Workload | Event counts for three runs | Complete target processes per run | Dropped events for three runs | PREEMPT events for three runs | Overall elapsed ticks within workload |
 | --- | --- | --- | --- | --- | --- |
-| cpu | 73, 73, 70 | 4：目标命令 + 3 worker | 0, 0, 0 | 16, 16, 16 | 16, 16, 15 |
-| sleep | 218, 218, 218 | 4：目标命令 + 3 worker | 0, 0, 0 | 0, 0, 0 | 20, 20, 20 |
-| mixed | 286, 284, 286 | 5：目标命令 + 4 worker | 0, 0, 0 | 14, 13, 14 | 42, 42, 42 |
+| cpu | 73, 73, 70 | 4 (target command + 3 workers) | 0, 0, 0 | 16, 16, 16 | 16, 16, 15 |
+| sleep | 218, 218, 218 | 4 (target command + 3 workers) | 0, 0, 0 | 0, 0, 0 | 20, 20, 20 |
+| mixed | 286, 284, 286 | 5 (target command + 4 workers) | 0, 0, 0 | 14, 13, 14 | 42, 42, 42 |
 
-控制器另有 ATTACH 记录，不算完整生命周期目标。PREEMPT 只是观察到的 timer 让出事件数，不自动等于切换到另一个进程的次数。各次事件数量可以不同，不能要求运行轨迹逐字相同。所有 worker 的计算结果仍通过 Phase 1 独立校验。
+The controller has its own ATTACH record and is outside the complete target counts. PREEMPT counts observed timer-triggered yields. Determining how often a different process actually ran requires further trace analysis. Event counts and trace contents can vary between repetitions. Every worker's computation still passed the independent Phase 1 validation.
 
-每次的 `.csv`、`-meta.json`、`-validation.json` 已精选归档到 results/；原始命令输出和完整控制台在本机 runs/ 对应目录。
+Selected `.csv`, `-meta.json`, and `-validation.json` files for each repetition are archived in `results/`. Raw command output and the full console are in the corresponding local `runs/` directory.
 
-## 人工核对与接口测试
+## Manual Verification and Interface Tests
 
-小样例共 33 条事件、两个新建目标进程，全部完整；见[人工核对表](results/manual-check.md)。状态序列与 fork / pause / exit / wait 对应；同 tick 内事件靠 sequence 和原始 time 区分。
+The small example recorded 33 events and two new target processes, both with complete traces. The state sequences match fork, pause, exit, and wait. Sequence numbers and raw hardware times distinguish events within the same tick. [Manual verification table](results/manual-check.md)
 
-[API 日志](results/api-tests.log)覆盖：容量和批量边界、非法操作、重复 start/stop、active 状态禁止 clear/read、拥有者和外部进程权限、坏指针与跨地址空间边界 copyout 失败、非消耗重读、停止后稳定、clear 重置、拥有者死亡释放、kill 唤醒原因、溢出计数与连续前缀。
+The API tests cover capacity and batch bounds, invalid operations, repeated START and STOP, blocking CLEAR and reads while active, owner and other process permissions, bad pointers and cross-address-space-boundary `copyout` failures, rereading without consuming records, stability after STOP, reset through CLEAR, cleanup after owner death, the kill wakeup reason, overflow counts, and preservation of the consecutive prefix. [API test log](results/api-tests.log)
 
-故意容量 4：保留 4 条，丢失 17 条，attempted=21。导出 complete=0，正常校验明确拒绝；只在故意溢出测试中验收它的失败报告是否正确。
+The deliberate overflow test set capacity to 4. It kept 4 records, dropped 17, and reported `attempted=21`. The exporter reported `complete=0`, and normal validation rejected the trace. The deliberate test passed because the failure was reported correctly.
 
-## 默认关闭对照与影响范围
+## Tracing-Disabled Control and Overhead
 
-在同一带记录钩子的内核中，另外以未启用 tracing 的 Phase 1 运行器执行三类负载各三次：`20261117T004817Z-6714702f`。证据见 [关闭记录的汇总](results/disabled-control-summary.csv) 与 [元数据](results/disabled-control-metadata.json)。
+The Phase 1 runner used the same kernel with tracing hooks but left tracing disabled. It ran each of the three workloads three times under run `20261117T004817Z-6714702f`. [Tracing-disabled summary](results/disabled-control-summary.csv), [Metadata](results/disabled-control-metadata.json)
 
-这些 tick 级、少量重复的经过时间只能作为运行对照；不能据差异很小就宣称开销为零。开启实验还多了 tracebench 包装进程与控制调用。要量化记录开销，需要单独控制测量边界、提高时间精度并增加重复，本阶段不作开销百分比结论。
+These elapsed times have tick-level resolution and few repetitions, so they serve as a control only. The small observed differences are insufficient to estimate overhead. The tracing-enabled run also adds a `tracebench` wrapper process and control calls. Quantifying recording overhead requires controlled measurement boundaries, finer time resolution, and more repetitions. Phase 2 reported no overhead percentage.
 
-## 上游回归
+## Upstream Regression
 
-回归运行：`20261117T004723Z-fdd696f2`，执行 `python3 phase/phase2/scripts/run.py --upstream-tests`。
+Regression run `20261117T004723Z-fdd696f2` executed `python3 phase/phase2/scripts/run.py --upstream-tests`.
 
-- tracing 默认关闭：完整 75 项 usertests，`ALL TESTS PASSED`，驱动退出码 0。
-- tracing 持续开启：同样完整 75 项通过，目标退出状态 0；记录缓冲区溢出，丢失 270030 条，complete=0，不得用于调度指标。
-- 回归所用内核各源文件 SHA-256 与最终正常实验一致。之后只补强宿主校验与用户接口测试，没有修改内核实现。
+- With tracing disabled by default, all 75 upstream user tests reported `ALL TESTS PASSED`, and the driver exited with status 0.
+- With tracing continuously enabled, all 75 passed, and the target exited with status 0. The trace buffer overflowed, dropped 270030 records, and reported `complete=0`. Scheduling metrics require a complete trace.
+- The kernel source SHA-256 checksums matched those from the final normal experiment. Subsequent changes strengthened host validation and user interface tests, leaving the kernel implementation as tested.
 
-证据：[回归元数据](results/regression-metadata.json)、[关闭记录的完整测试日志](results/usertests-disabled.log)、[开启记录的测试摘要](results/usertests-enabled-summary.log)。摘要仅省略不完整的 8192 行 CSV 前缀，原始完整日志保存在回归 run 目录并记录 SHA-256。
+The tracing-enabled test summary omits only the incomplete 8192-line CSV prefix. The original full log and its SHA-256 checksum are preserved in the regression run directory. [Regression metadata](results/regression-metadata.json), [Full test log with tracing disabled](results/usertests-disabled.log), [Test summary with tracing enabled](results/usertests-enabled-summary.log)
 
-新增宿主测试执行 `python3 -m unittest discover -s tests -v`，实际记录见 [host-tests.log](results/host-tests.log)。本轮包括原 Phase 1 七项和 Phase 2 八项，共十五项。
+`python3 -m unittest discover -s tests -v` ran all fifteen host tests, seven from Phase 1 and eight from Phase 2. [Host test log](results/host-tests.log)
 
-独立审查发现并修正：不能只检查“已有进程”的链，必须核对负载输出的所有 worker PID 及父子关系，避免整段遗漏被误判完整。已加入缺失整个 worker 的负例，复查通过。
+Independent review found that validation needed to match every worker PID reported by the workload and verify its parent-child relationship. Checking only processes already present in the trace could miss an entire worker. A negative test now covers that case, and the follow-up review passed.
 
-## 限制与后续
+## Limits and Next Steps
 
-- 当前只正式验收 CPUS=1；内核锁不等于 SMP 轨迹已验证。
-- 记录范围是会话控制器和随后创建的后代，不是全系统；控制器自身是截断边界。
-- time 为硬件计数，ticks 为 uptime；调度记录点不是精确硬件切换边界，含观测开销。
-- 不在调度热路径 printf；导出在 stop 后，但缓冲区写入仍有成本。
-- 尚未计算响应、就绪等待、CPU runtime、公平性，也未实现新调度策略。
-- Phase 0 单 CPU 日志 crash 触发限制未解决，本阶段没有将其改成通过。
-- 原版 RWX LOAD 段链接警告仍有记录，未为消除警告改动链接布局。
-- 所有改动保留在当前工作区，未擅自提交、推送或改动用户暂存文件。
+- Formal acceptance covers `CPUS=1`. SMP tracing requires its own verification.
+- The session covers the controller and subsequently created descendants. The controller's trace is partial at the observation boundary, and other system processes are outside the session.
+- `time` is a hardware counter, and `ticks` is uptime. Trace hook timestamps include observation overhead and are approximate indicators of hardware switching boundaries.
+- Export occurs after STOP, and the scheduling hot path avoids `printf`. Buffer updates still incur overhead.
+- Response time, ready wait, CPU runtime, fairness, and new scheduling policies were deferred.
+- The Phase 0 single-CPU crash log trigger remained unresolved, with its historical failure status preserved.
+- The upstream RWX LOAD segment linker warnings remained in the build, with the link layout preserved.
+- All changes were left in the workspace. The user's staging area was preserved, with no commits or pushes during this phase.
 
-下一阶段应先使用手算轨迹测试 Phase 3 指标，再将本阶段无溢出的实验数据作为真实输入；任何溢出或目标缺失都要拒绝。
+Phase 3 should first test its metrics against hand-calculated traces, then use the complete experiment data from this phase. Reject any trace with overflow or missing targets.

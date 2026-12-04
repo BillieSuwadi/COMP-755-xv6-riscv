@@ -1,32 +1,31 @@
-# 手算与真实小样例核对
+# Hand Calculations and the Real Pilot Trace
 
-合成 fixtures 的 time/ticks 是为手算设计的数值，不是 QEMU 测量。完整字面量期望见 [expected.json](../fixtures/expected.json)，实际逐项核对见 [handchecks.csv](handchecks.csv)。
+The synthetic fixtures use `time` and `ticks` values chosen for hand calculations. The pilot below uses QEMU measurements. [Literal expectations](../fixtures/expected.json) · [Check-by-check results](handchecks.csv)
 
-## 有等待、抢占和睡眠的手算进程
+## Hand-Calculated Process with Waiting, Preemption, and Sleep
 
-CREATE=2，READY=3；RUNNING 为 [5,8)、[12,15)、[22,26)；RUNNABLE 为 [3,5)、[8,12)、[20,22)；SLEEPING 为 [15,20)。
+CREATE is 2 and READY is 3. RUNNING spans [5,8), [12,15), and [22,26). RUNNABLE spans [3,5), [8,12), and [20,22). SLEEPING spans [15,20).
 
-- setup=3−2=1。
-- response=5−2=3；第一次就绪等待是 5−3=2，两者不能混淆。
-- waiting=2+4+2=8。
-- observed runtime=3+3+4=10。
-- sleeping=20−15=5。
-- turnaround=26−2=24=1+8+10+5。
-- 分派 3 次、切出 3 次、调度器切换边合计 6；timer 抢占仅 1 次。
+- `setup` = 3−2 = 1.
+- `response` = 5−2 = 3. The first ready wait starts at READY and equals 5−3 = 2.
+- `waiting` = 2+4+2 = 8.
+- Observed `runtime` = 3+3+4 = 10.
+- `sleeping` = 20−15 = 5.
+- `turnaround` = 26−2 = 24 = 1+8+10+5.
+- Three dispatches and three deschedules give six scheduler context switch edges. One deschedule is a timer preemption.
 
-本样例 ticks 为 floor(time/10)，分别累加后 turnaround_ticks=2、waiting_ticks=1、sleeping_ticks=1、runtime_ticks=0；不能把原始 time 和 ticks 当同一单位。
+For this fixture, ticks = floor(time/10). Summing durations in ticks gives `turnaround_ticks=2`, `waiting_ticks=1`, `sleeping_ticks=1`, and `runtime_ticks=0`. Keep raw `time` and `ticks` in their own units.
 
-## 两个重叠进程的人群
+## Two Overlapping Processes
 
-两个 worker 的观测运行时间为 6、4；就绪等待为 4、2；首次响应为 0、2。
-份额 60%、40%；Jain=100/(2×52)=25/26；窗口 [2,12) 长 10，吞吐为 2/10=0.2 个/原始 time 单位。
+The two workers have observed runtimes of 6 and 4, ready waits of 4 and 2, and initial responses of 0 and 2. Their shares are 60% and 40%. Jain's index is 100/(2×52) = 25/26. The window [2,12) has duration 10, giving throughput of 2/10 = 0.2 workers per raw `time` unit.
 
-如果只把第一个进程作为 worker，第二个作为命令/辅助进程，则 worker 份额变为 100%，但 target 份额仍是 60%。这是不同分母，不能混用。
+If the first process is the only worker and the second is a command or helper process, the first process has a worker share of 100% and a target share of 60%. Each figure uses its own denominator.
 
-## 真实 pilot 对照
+## Real Pilot Cross-Check
 
-实际 pilot 子进程 PID=10：setup=13，waiting=1451，runtime=2129，sleeping=1787995。
+The actual pilot child, PID 10, has `setup=13`, `waiting=1451`, `runtime=2129`, and `sleeping=1787995`.
 
-其分区之和为 1791588，等于 turnaround=1791588；response=409。全部为原始 CSR 计数，不是秒。对应 runtime_ticks=0，说明同 tick 的实际运行不能仅靠 tick 指标观察。
+These components sum to 1791588, matching `turnaround=1791588`. Response is `response=409`. All values are raw CSR counts. The corresponding `runtime_ticks=0` shows that execution within one tick can register zero duration in tick metrics.
 
-真实输入来自 [pilot.csv](inputs/pilot.csv) 与 [元数据](inputs/pilot-meta.json)。控制器没有 CREATE/EXIT，全程不计算其完整生命周期指标。
+The controller has neither CREATE nor EXIT, so it is excluded from all complete lifecycle calculations. [Pilot trace](inputs/pilot.csv) · [Pilot metadata](inputs/pilot-meta.json)

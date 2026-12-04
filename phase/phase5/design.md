@@ -1,39 +1,39 @@
-# Phase 5：重复对比实验方法
+# Phase 5 Repeated Comparison Method
 
-继续既定目标：固定 Phase4 native 实现，串行运行同负载 RR/Priority，保存每次值、变化范围、图表和可复现结论。不改内核、用户负载、调度规则或 ABI，不加入 aging/LLM。
+Use the fixed Phase 4 native implementation to run the same workloads serially under round-robin (RR) and static priority. Preserve individual measurements, ranges, charts, and reproducible conclusions. Retain the kernel, user workloads, scheduling rules, and ABI as implemented in Phase 4. Aging and LLM analysis are outside the scope of this phase.
 
-## 实验协议
+## Experiment Protocol
 
-- CPUS=1，五场景沿用 Phase4 参数/优先级：equal、cpu、sleep、mixed、pressure。
-- 默认6次/场景/策略，共60个测量运行、30对。正式配置至少5次；6次使每个场景恰好3次RR先、3次Priority先。
-- 固定种子20261118，逐轮打乱场景顺序；同一场景/轮次的两策略紧邻，起始策略逐轮交替。执行前保存完整 order.json，不根据结果改顺序。
-- 同一源码冻结副本，预先分别编译两策略，实际查询策略/API后才进入采集；不在采集期间编译/执行其他测试。
-- 每策略一个明确排除的 rehearsal（第一个配置场景），只验证整条管线，不冒充 guest 热缓存；每次测量新 QEMU，并恢复字节一致的 pristine fs.img。
-- 每次间隔固定0.25秒；测量期仅一个受控 QEMU，使用 workspace 对应的跨进程锁；可见的其他qemu-system-riscv64会使采集失败，不杀用户进程。
-- 记录UTC起止、顺序、镜像/内核哈希、Python/工具版本、可见进程范围内的外部QEMU、loadavg与/proc/stat抽样。监控是best effort，不宣称全物理主机空闲，也不根据观测性能筛掉“慢样本”。
+- Use `CPUS=1) and the Phase 4 parameters and priorities for the `equal`, `cpu`, `sleep`, `mixed`, and `pressure` scenarios.
+- By default, run six repetitions per scenario and policy, for 60 measured runs and 30 pairs. Formal configurations require at least five repetitions. Six repetitions allow exactly three RR-first and three static-priority-first runs per scenario.
+- Shuffle the scenario order in each round using fixed seed 20261118. Run the two policies for the same scenario and round consecutively, alternating the starting policy each round. Save the complete `order.json` before execution and follow that order throughout.
+- Build both policies in advance from the same frozen source copy. Query the running policy and API before collection. Keep compilation and other tests outside the collection window.
+- Run one rehearsal per policy on the first configured scenario and exclude it from the statistics. It verifies the full pipeline. Every measurement starts a new QEMU instance with a byte-identical pristine `fs.img`, so each guest starts cold.
+- Wait a fixed 0.25 seconds between runs. Use a workspace-specific interprocess lock and one controlled QEMU instance during measurement. If another `qemu-system-riscv64` process is visible, collection fails and leaves the user's process running.
+- Record UTC start and end times, order, image and kernel hashes, Python and tool versions, visible external QEMU processes, and samples from load averages and `/proc/stat`. Monitoring is best effort and scoped to visible processes. Retain slow runs regardless of the monitored load.
 
-## 验证、失败与版本
+## Validation, Failures, and Versioning
 
-先登记完整计划账本，再取得独占锁、重跑全部宿主测试。--preflight-tests持有同一reservation，只有测试中的明确smoke子进程能继承已经锁住的文件描述符；其他正常入口在启动任何测试前被阻止。测试结束后才构建、rehearsal、测量。正式测量期间不运行集成测试。
+Register the full attempt ledger before taking the exclusive lock and rerunning all host tests. The `--preflight-tests` path holds the same reservation. Only explicitly allowed smoke-test subprocesses can inherit the locked file descriptor. Other normal entry points are blocked before they start any tests. Build, rehearse, and measure only after preflight finishes. Keep integration tests outside formal collection.
 
-每份轨迹重复 Phase4 完整性、配置/报告/trace优先级、候选规则和指标验证；正常数据 dropped=0。保存所有计划运行的 outcome、失败原因和原始控制台；不自动重试、补齐或静默丢弃失败。任一计划未成功则整批 failed，不发布完整统计，保留诊断与已有有效单次数据。smoke 可少量重复但 metadata.formal=false，不能作为正式达标证据。
+Run the Phase 4 integrity checks, compare priorities across configuration, reports, and traces, and verify candidate selection rules and metrics for each trace. Valid data has `dropped=0`. Keep the outcome, failure reason, and raw console output for every planned run. Failed runs are retained without automatic retries, replacements, or silent exclusions. If any planned run fails to complete successfully, mark the batch `failed` and retain diagnostics and valid individual runs. Publish complete statistics only for a successful batch. Smoke runs may use fewer repetitions and are marked `metadata.formal=false`, limiting them to diagnostics.
 
-导入项目Python模块前记录host源码哈希，并在preflight前/后核对，避免内存中的旧模块被标注为测试期间编辑后的新文件。冻结 native + 运行/分析工具 + 配置/上游阶段测试输入与 SHA-256，保存完整源包；不将未提交工作误标为仅由 HEAD 决定，也不改动用户暂存区。测量完成后检查源码未发生变化。
+Record host source hashes before importing project Python modules and check them before and after preflight. This ensures the recorded hashes describe the loaded code even if files are edited during testing. Freeze native sources, run and analysis tools, configuration, and earlier-phase test inputs with SHA-256 and save the entire source bundle. The hashes identify uncommitted work independently of `HEAD`. Preserve the user's staging area and verify that the source has stayed consistent after measurement.
 
-## 指标与统计单位
+## Metrics and Statistical Units
 
-沿用 Phase3 的两套 time/ticks 与分区恒等式、worker 人群、切换边数定义。response=首次RUN−CREATE，仅表示启动，常早于设置优先级，不称“配置后响应”。
+Retain Phase 3's `time` and `ticks` units, partition identities, worker population, and definition of context-switch edges. Response is the first RUN minus CREATE. It measures startup and often precedes the worker's priority setting.
 
-新增 worker WAKE→下次RUN 延迟：按完整状态链逐条配对，包含gate、pause、其他内核等待及KILL原因；明确不限显式pause或纯I/O。没有唤醒观测时为null，不填0。先在每次运行内部汇总，再以每次运行汇总值做6次重复统计；不把一次运行几十次唤醒当几十次独立实验。
+Add worker WAKE-to-next-RUN delay. Pair events one by one using the full state chain, including gate, pause, and other kernel waits as well as KILL-related wakeups. The measure spans multiple forms of waiting. Store `null` when no wakeup was observed. Aggregate within each run before calculating statistics across the six runs, which remain the independent experimental units.
 
-- 逐次表：均值worker等待/周转/观测运行/睡眠/启动响应，最大单次就绪等待，调度边数、Jain、吞吐、长等待数量、唤醒延迟。
-- 分组表：每个场景/策略的n、missing、均值、中位数、样本标准差(ddof=1)、最小/最大；n=1的标准差为null。
-- 配对表：同场景/轮次 PRIORITY−RR 的原始差值与其分布，不混用不匹配样本，不凭6次声称统计显著性或普遍性能优越。
-- 优先级/角色分组：先求每次运行内的相应worker均值，再跨运行统计，避免伪重复。
-- 全生命周期累计份额/Jain不是时间公平性证明；平均等待下降可以伴随低优先级尾部等待上升。长等待告警不是无限饥饿证明。
+- The per-run table records mean worker wait, turnaround, observed runtime, sleep, and startup response, plus longest individual ready wait, scheduling edges, Jain's index, throughput, long-wait counts, and wake-to-run delay.
+- The grouped table records `n`, `missing`, mean, median, sample standard deviation (`ddof=1`), minimum, and maximum for each scenario and policy. For `n=1`, the standard deviation is `null`.
+- The paired table records raw `PRIORITY−RR` differences and their distribution for each matching scenario and round. Include only matched observations. Use six runs to describe the observed differences and leave significance or general performance claims outside the conclusions.
+- For priority and role groups, first calculate the corresponding worker means within a run, then aggregate across runs to avoid pseudoreplication.
+- Cumulative lifetime shares and Jain's index describe aggregate allocation. Fairness over time requires examining when processes get CPU time. Mean waits can fall while low-priority tail waits rise. A long-wait alert flags a finite observation, and assessing indefinite starvation requires a different workload.
 
-## 图表与交付
+## Charts and Deliverables
 
-Matplotlib生成每次点可见的对照分布图（等待、周转、最大等待、唤醒延迟），及预先指定第一轮的五场景两策略时间线，不挑“最好看”的运行。保留原始CSV、meta、独立身份/优先级证据、逐次/分组/配对/分优先级表、监控、失败账本、源包、方法、报告。新run不自动覆盖results。
+Matplotlib produces comparison plots for wait, turnaround, longest wait, and wake-to-run delay, with every run shown. The ten timelines cover the five scenarios and two policies in the first round, selected in advance. Keep raw CSVs, metadata, independent worker identity and priority evidence, per-run, grouped, paired, and per-priority tables, monitoring records, the failure ledger, the source bundle, the method, and the report. New runs preserve `results/` by default.
 
-采集和统计分离：先串行完成所有测量，再分析/绘图，全部成功后发布汇总；图形失败不得遗留看似完成的完整统计。Phase0 crash限制与无aging/无SMP验收继续如实保留。
+Separate collection from analysis. Finish serial measurements before analyzing or plotting, and publish the full summary only if every step succeeds. A plotting failure must prevent publication of a summary that appears complete. Phase 0's crash limitations remain, and acceptance excludes aging and SMP.

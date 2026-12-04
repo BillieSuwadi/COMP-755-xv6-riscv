@@ -1,14 +1,14 @@
-# Phase6 Implementation Plan
+# Phase 6 Implementation Plan
 
-> 按既定目标在本机执行，利用已有 Phase5 统计接口和归档。
+> Run locally using the existing Phase 5 statistics interfaces and archives, following the established project goal.
 
-**Goal** 将已验收实验数据转换成可核查的本地模型解读。
+**Goal** Turn the accepted experimental data into a verifiable interpretation from a local model.
 
-**Architecture** `scripts/run.py` 读取归档，导出摘要、提示词和离线基准。可选 Ollama 调用产生回答，`evaluate` 核对引用，阶段报告判断解释是否符合证据。
+**Architecture** `scripts/run.py` reads the archive and exports the summary, prompt, and offline baseline. An optional Ollama call generates an answer. The `evaluate` function checks the citations, and the phase report assesses the interpretation against the evidence.
 
-**Spec** [实验设计](design.md)。
+[Experimental design](design.md)
 
-- [x] 核对 Phase5 归档身份和证据。输出可离线重现的摘要和提示词。
-- [x] 写出并运行证据篡改、伪造数字、缺失引用和本地服务不可用的校验。
-- [x] 用安装的 DeepSeek 运行四道题，保存原始回答和评测结果。
-- [x] 人工检查解释边界、归档正式结果并更新阶段导航。
+- [x] Verify the Phase 5 archive identity and evidence. Export a reproducible offline summary and prompt.
+- [x] Write and run checks for tampered evidence, fabricated numbers, missing citations, and an unavailable local service.
+- [x] Run the four questions with the installed DeepSeek model. Save the raw response and evaluation results.
+- [x] Review limits of interpretation by hand, archive the formal results, and update phase navigation.

@@ -1,29 +1,29 @@
-# 第一轮固定示例核对
+# Manual Checks of the Prespecified First Round
 
-批次20261118T225119Z-3758ce93。所有数字直接取自对应trial CSV/metrics，不按结果选择轮次。
+Batch `20261118T225119Z-3758ce93`. All values come directly from the corresponding trial CSVs and metrics. The round was chosen before the results were available.
 
-## CPU优先级
+## CPU Priorities
 
-[009-cpu-1-PRIORITY](trials/009-cpu-1-PRIORITY/trace.csv)：worker PID5/6/7对应index0/1/2、priority4/16/28。EXIT分别为sequence56/71/88，符合4→16→28；PID4是命令进程，不纳入worker均值。
+Worker PIDs 5, 6, and 7 correspond to indexes 0, 1, and 2 and priorities 4, 16, and 28, respectively. Their EXIT events occurred at sequences 56, 71, and 88, following the expected 4→16→28 order. PID 4 is the command process and is excluded from worker means. [009-cpu-1-PRIORITY](trials/009-cpu-1-PRIORITY/trace.csv)
 
-PID7从sequence42的WAKE到sequence74的RUN，RUNNABLE区间3,639,527→13,963,622，差10,324,095原始CSR计数、10ticks。此区间包含gate唤醒，不称纯I/O响应。
+PID 7 was RUNNABLE from WAKE at sequence 42 to RUN at sequence 74, from 3,639,527 to 13,963,622 on the trace time counter. The interval was 10,324,095 raw CSR counts and 10 ticks. It began with a gate wakeup, so it measures the delay after a gate release. Pure I/O response would require a separate measurement.
 
-## 有限压力
+## Finite Pressure Workload
 
-[006-pressure-1-PRIORITY](trials/006-pressure-1-PRIORITY/trace.csv)：PID5 priority0、PID6 priority31。sequence40在time4,144,779对PID5记录TIMER PREEMPT；sequence41在time4,145,169再次RUN同一PID5。PID6此时已是RUNNABLE，说明timer抢占不保证切给低者。
+PID 5 had priority 0, and PID 6 had priority 31. Sequence 40 recorded TIMER PREEMPT for PID 5 at time 4,144,779. Sequence 41 recorded RUN for the same PID at time 4,145,169. PID 6 was already RUNNABLE, and the higher-priority PID was still selected after timer preemption. [006-pressure-1-PRIORITY](trials/006-pressure-1-PRIORITY/trace.csv)
 
-PID6的最长连续就绪等待是sequence37→70、time3,756,441→16,252,485，差12,496,044计数、13ticks，最终在sequence96退出。有限任务最终完成不能证明持续高优先级负载下不存在饥饿。
+PID 6's longest continuous ready wait spanned sequences 37→70 and time counts 3,756,441→16,252,485, a difference of 12,496,044 counts and 13 ticks. It eventually exited at sequence 96. The wait was finite in this workload. Starvation under sustained high-priority work requires a separate test.
 
-## 混合与同级
+## Mixed Workload and Equal Priorities
 
-[008-mixed-1-PRIORITY](trials/008-mixed-1-PRIORITY/workers.json)：PID5/6优先级4，角色cpu/sleep；PID7/8优先级24，角色cpu/sleep。PID8在sequence49→120的就绪等待为12,136,945计数。对应[时间线](mixed-PRIORITY-timeline.png)的长橙色段直观显示推迟。
+PIDs 5 and 6 had priority 4 and roles `cpu` and `sleep`. PIDs 7 and 8 had priority 24 and the same respective roles. PID 8's ready wait from sequence 49 to 120 was 12,136,945 counts, visible as a long orange segment in the timeline. [008-mixed-1-PRIORITY worker data](trials/008-mixed-1-PRIORITY/workers.json) · [Timeline](mixed-PRIORITY-timeline.png)
 
-[002-equal-1-PRIORITY](trials/002-equal-1-PRIORITY/rules.json)：同级循环检查15次，timer PREEMPT15次，priority违规0。全60次规则与身份重算见[audit.json](audit.json)。
+The equal-priority trace had 15 round-robin tie checks, 15 timer PREEMPT events, and zero priority violations. The audit recalculates the rule and identity checks across all 60 runs. [002-equal-1-PRIORITY rule checks](trials/002-equal-1-PRIORITY/rules.json) · [Audit](audit.json)
 
-复算命令（不启动QEMU，不改写采集文件；仅更新audit.json）：
+The following command updates only `audit.json` using the existing captures and requires no QEMU run.
 
 ```sh
 python3 phase/phase5/results/post-capture-audit.py "$PWD" phase/phase5/results
 ```
 
-源包中的源码与哈希在采集前冻结；本核对文档、审计脚本与报告是采集后产物，由artifact-sha256.json另行覆盖。
+The source bundle and its hashes were frozen before capture. The manual checks, audit script, and report were produced afterward. The archived files are covered separately by `artifact-sha256.json`.

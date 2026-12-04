@@ -1,18 +1,18 @@
-# Phase6 实验设计
+# Phase 6 Experimental Design
 
-使用通过复算的 Phase5 单 CPU 批次。脚本核对归档哈希和运行账本，生成带单位、样本数和源文件定位的 JSON 摘要。保留均值、离散程度、分优先级观察和可定位的压力时间线。
+Use the Phase 5 single-CPU batch verified by recalculation. The script checks the archive hashes and run ledger and generates a JSON summary with units, sample sizes, and locations in source files. It retains means, measures of variability, observations by priority, and a pressure timeline with trace references.
 
-同一个提示词包含四道题。评测记录 DeepSeek 的实际回答，通过脚本核对证据编号、数字及任务覆盖，再人工核对文字和因果边界。保存请求、原始回答和核对结果。综合判断以人工审核和结构化核对共同为依据。
+One prompt contains four questions. Record DeepSeek's actual answer and check evidence IDs, numerical values, and task coverage with the script. Then review the prose and the scope of causal claims by hand. Save the request, raw response, and check results. The overall judgment draws on both manual review and structured checks.
 
-摘要 schema 版本为 1。顶层 `context` 提供 CPU 数、场景配置、运行数、方法和解释边界。`thresholds` 保存原始计数阈值。`facts` 用稳定编号索引单值证据，字段为 `value`、`unit`、`source`、`scope`，跨次统计另有 `n_runs`。`input_sha256` 记录每份读取的 Phase5 输入。
+The summary uses schema version 1. The top-level `context` records CPU count, scenario configuration, run counts, methods, and limits of interpretation. `thresholds` stores thresholds in raw counts. `facts` indexes individual evidence values by stable ID and includes the fields `value`, `unit`, `source`, and `scope`. Statistics across runs also include `n_runs`. `input_sha256` records every Phase 5 input read by the script.
 
-| 题目 | 人工通过条件 |
+| Question | Manual acceptance criteria |
 | --- | --- |
-| tradeoff | CPU 的平均等待和周转下降同时尾部增长，mixed 的等待下降且周转未改善。解释均值为何遮住个别任务的代价。 |
-| timeline | 解释序号 40→41 对同一高优先级 PID 的抢占和再分派；低优先级 PID 就绪后等待，最终退出。 |
-| limits | 区分累计份额与过程公平、有限推迟与无限饥饿、启动响应与包含多种等待的 WAKE 延迟。 |
-| experiment | 提出可控的调度策略对照，说明低优先级等待及高优先级代价的测量方式，以及可能推翻预期的结果。 |
+| tradeoff | Identify the decrease in mean wait and turnaround alongside longer tail waits in the CPU scenario, and the decrease in wait without a turnaround improvement in the mixed scenario. Explain how averages can hide costs for individual tasks. |
+| timeline | Explain the preemption and redispatch of the same high-priority PID at sequence 40→41. Describe how the low-priority PID waits after becoming ready and eventually exits. |
+| limits | Distinguish cumulative shares from fairness during execution, finite delays from indefinite starvation, and startup response from WAKE delay, which covers several kinds of waits. |
+| experiment | Propose a controlled comparison of scheduling policies. Explain how to measure low-priority waits and costs to high-priority tasks, and identify a result that could overturn the expected outcome. |
 
-任何一题使用与来源不符的数字、混淆单位或把推测写成实测，都须在报告标明。结构通过仍需人工判断。
+Flag any response that uses numbers at odds with the source, confuses units, or presents speculation as a measurement. Passing the structured checks still requires manual assessment.
 
-用户选择本机 Ollama。脚本默认通过标准库在离线模式生成报告与提示词。显式指定模型时仅访问本机回环接口，保存模型身份和参数。一批执行一次模型请求。连接或模型失败时保留离线产物及失败状态，便于复现。两个综合提示各评测一次。综合题失误后增加单题轨迹复测，该复测另设输出范围及最低引用数。模型稳定性需要另做重复实验。
+The user chose local Ollama. By default, the script uses the Python standard library to generate the report and prompt offline. An explicit model option calls only the local loopback interface and records model identity and parameters. Each batch makes one model request. If the connection or model fails, the offline outputs and failure status are retained for reproduction. The two comprehensive prompts were each evaluated once. After errors in the comprehensive questions, a separate pressure-trace retest focused on one question and set its own output scope and minimum citation count. Evaluating model stability requires separate repeated trials.

@@ -1,73 +1,74 @@
-# Phase 3 实验与验收报告
+# Phase 3 Experiment and Acceptance Report
 
-[任务与运行方法](README.md) · [指标定义](design.md) · [RR 结果表](results/rr-overview.csv) · [手算核对](results/manual-check.md)
+[Tasks and instructions](README.md) · [Metric definitions](design.md) · [RR results](results/rr-overview.csv) · [Hand calculations](results/manual-check.md)
 
-验证日期：2026-11-16 美国东部时间（运行编号采用 UTC，日期为 2026-11-17）。
+Verification took place on November 16, 2026, US Eastern time. The run IDs use UTC and are dated November 17, 2026.
 
-## 结论
+## Outcome
 
-Phase 3 在 CPUS=1、RR、trace schema 1 的既定范围内完成：严格输入验证、区间重建、指标计算、手算核对及首份 RR 表和时间线均已通过。未改动内核、用户程序、Makefile 或调度算法，可以进入 Phase 4 的优先级规则设计。
+Phase 3 completed strict input validation, state interval reconstruction, metrics calculation, hand verification, and the first round-robin (RR) table and timelines within the agreed scope of `CPUS=1`, RR, and trace schema 1. The kernel, user programs, `Makefile`, and scheduling algorithm remained intact. Phase 4 could proceed to priority rule design.
 
-- 归档数据：10 份完整轨迹、41 个完整目标进程指标，其中 worker 人群观测 31 条（pilot 1 + 三类负载 30）。
-- 新采集数据：另外 10 份完整轨迹、41 个完整目标指标；两组不混成同一次实验。
-- 每次分析执行 3 个手算 fixtures、41 条独立期望值核对，全部通过。
-- 故意溢出在两组分析中均被拒绝；坏格式、缺失进程和失败发布路径有回归测试。
-- 全部 33 项自动化测试通过：Phase 3 新增 18 项，原有 15 项继续通过（包含真实 QEMU 集成）。
+- The archive contained 10 complete traces and metrics for 41 complete target processes, including 31 worker observations (one pilot worker and 30 across three workloads).
+- The new capture produced another 10 complete traces and metrics for 41 complete targets. Each set was analyzed as a separate experiment.
+- Each analysis ran three hand-calculated fixtures and checked 41 independent expected values. All checks passed.
+- Both analyses rejected intentional overflow. Regression tests cover invalid formats, missing processes, and failed publication.
+- All 33 automated tests passed, including 18 new Phase 3 tests and 15 existing tests, among them real QEMU integration.
 
-## 输入与复现
+## Inputs and Reproduction
 
-归档数据分析运行：`20261117T014435Z-2ce6842e`。
-新轨迹采集运行：`20261117T012102Z-bc08ddbf`；新数据分析运行：`20261117T014435Z-d61a4e36`。
+The archived data analysis ran as `20261117T014435Z-2ce6842e`. The new capture ran as `20261117T012102Z-bc08ddbf`, and its analysis ran as `20261117T014435Z-d61a4e36`.
+
+Replace `PHASE_2_RUN_DIRECTORY` with the directory printed by the Phase 2 command.
 
 ```sh
 python3 phase/phase3/scripts/run.py
 python3 phase/phase2/scripts/run.py --output-root phase/phase3/runs/fresh-traces
-python3 phase/phase3/scripts/run.py --input-root <上一步打印的目录>
+python3 phase/phase3/scripts/run.py --input-root PHASE_2_RUN_DIRECTORY
 ```
 
-精选归档分析位于 results/，新采集分析位于 results/fresh/；均保存真实输入拷贝、源 metadata/config、每份 CSV/meta/独立身份清单的 SHA-256、分析器 SHA-256 与 Python/Matplotlib 版本。程序重新计算状态链并核对 worker 集合，不沿用旧 passed 作为当前数据正确性的替代。
+The curated archive analysis is in `results/`, and the new capture analysis is in `results/fresh/`. Both retain copies of the actual inputs, source metadata and configuration, SHA-256 hashes for each CSV, trace metadata file, and independent identity list, analyzer SHA-256 hashes, and Python and Matplotlib versions. The analyzer reconstructs the transition chain and verifies the worker set for each run, including runs previously marked `passed`.
 
-## RR 基线结果解读
+## RR Baseline Results
 
-下表只统计三次重复中的 worker（命令进程另列，控制器排除）。时间列用“百万原始 CSR 计数”方便阅读，**不是秒**。每次精确值、重复差异和 ticks 指标均在 [experiment_summary.csv](results/experiment_summary.csv)，每个进程在 [process_metrics.csv](results/process_metrics.csv)。
+The table summarizes workers across three repetitions. The command process is reported separately, and the controller is excluded. Time columns show **millions of raw CSR counts**. The per-run values, variation across repetitions, and tick metrics are available alongside the per-process results. [Experiment summary](results/experiment_summary.csv) · [Process metrics](results/process_metrics.csv)
 
-| 负载 | 平均首次响应 | 平均就绪等待 | 平均观测运行 | 平均睡眠 | 平均 Jain（time） | 长等待告警/worker 观测数 |
+| Workload | Mean initial response | Mean ready wait | Mean observed runtime | Mean sleep | Mean Jain's index (time) | Long wait alerts / worker observations |
 | --- | --- | --- | --- | --- | --- | --- |
 | cpu | 0.699371 | 10.244364 | 5.203864 | 0.000000 | 0.999837 | 9/9 |
 | sleep | 0.014036 | 0.097707 | 0.076671 | 19.488349 | 0.996585 | 0/9 |
 | mixed | 0.769026 | 8.752858 | 5.382783 | 13.292129 | 0.997894 | 0/12 |
 
-解释：计算型进程在 CPU 上轮流执行，明显存在就绪等待；休眠型进程大部分生命周期处于 SLEEPING，不能将其误算成等待；混合负载中两种行为同时存在。三类配置不同，不能用这张表排名调度算法性能，当前也没有另一种算法。
+CPU-bound processes take turns running and spend measurable time ready to run. The sleep workload spends most of its lifetime in SLEEPING, which is accounted for separately from ready wait. The mixed workload exhibits both behaviors. The workloads use different configurations, and the table covers only one scheduler.
 
-默认长等待阈值为 2,000,000 原始 time 计数。CPU 组告警是“最长就绪等待达到阈值”，不是已证明饥饿；这些进程实际均完成。Jain 接近 1 描述的是整个完整生命周期的累计运行分布；相同固定计算最终全部完成，本来就可能接近 1，不能据此断言运行过程公平。阈值、PID、分派/切出次数与人群分母均保留在表中。
+The default long wait threshold is 2,000,000 raw `time` counts. Each alert means a worker's longest ready wait reached the threshold, and all workers in the CPU group completed. Jain's index near 1 describes accumulated runtime across complete lifecycles. Workers that each complete the same fixed work may naturally produce a value near 1, so the index alone cannot establish fairness during execution. The tables retain thresholds, PIDs, dispatch and deschedule counts, and population denominators.
 
-## 时间线
+## Timelines
 
-- [CPU 时间线 PNG](results/cpu-1-timeline.png) / [SVG](results/cpu-1-timeline.svg)
-- [休眠时间线 PNG](results/sleep-1-timeline.png) / [SVG](results/sleep-1-timeline.svg)
-- [混合时间线 PNG](results/mixed-1-timeline.png) / [SVG](results/mixed-1-timeline.svg)
-- [小样例 PNG](results/pilot-timeline.png) / [SVG](results/pilot-timeline.svg)
+- CPU timeline. [PNG](results/cpu-1-timeline.png) · [SVG](results/cpu-1-timeline.svg)
+- Sleep timeline. [PNG](results/sleep-1-timeline.png) · [SVG](results/sleep-1-timeline.svg)
+- Mixed timeline. [PNG](results/mixed-1-timeline.png) · [SVG](results/mixed-1-timeline.svg)
+- Pilot timeline. [PNG](results/pilot-timeline.png) · [SVG](results/pilot-timeline.svg)
 
-绿色 RUNNING、橙色 RUNNABLE、灰色 SLEEPING、蓝色 USED。横轴为相对会话开始的硬件计数/一百万，不是秒；命令进程与 worker 分开标注，控制器不画入完整生命周期。所有区间的原始数值见 [intervals.csv](results/intervals.csv)。
+Green is RUNNING, orange is RUNNABLE, gray is SLEEPING, and blue is USED. The horizontal axis shows hardware counts since the session began, divided by one million. The plots label the command process and workers separately and omit the controller from complete lifecycles. [Raw intervals](results/intervals.csv)
 
-## 正确性与拒绝路径
+## Correctness and Rejection Paths
 
-[手算核对](results/manual-check.md)明确区分 setup、首次就绪等待、总等待和响应。两套时间域均逐进程检查 turnaround = setup + waiting + runtime + sleeping。
+The manual checks distinguish setup, the first ready wait, total ready wait, and response. Each complete process is checked against `turnaround = setup + waiting + runtime + sleeping` in both time units. [Hand calculations](results/manual-check.md)
 
-已覆盖立即运行、延后、抢占再运行、睡眠唤醒、多个重叠进程、同 tick、零时长/零分母；零分母返回 null，不产生 NaN/Infinity。控制器只有 ATTACH，不伪造其到达/结束指标。
+Coverage includes immediate and delayed runs, preemption and resumption, sleep and wakeup, overlapping processes, equal-tick intervals, zero durations, and zero denominators. A zero denominator returns `null` so output stays free of NaN and Infinity. The controller has only an ATTACH event and is excluded from arrival and completion metrics.
 
-输入层拒绝：溢出、缺失序号/EXIT/整个 worker、身份/父子关系错误、不合理状态/时间、坏列、重复 JSON 键、非标准非有限数字、CSV 内嵌结束标记及尾部垃圾、EOF 未闭合引号。失败分析保留输入与原因；表格/JSON/图在全部生成后发布，绘图后期失败也不会残留指标表。实际拒绝证据见 [rejections.json](results/rejections.json)。
+Input validation rejects overflow, missing sequence numbers or EXIT events, entirely missing workers, incorrect identities or parent-child relationships, invalid states or timestamps, malformed columns, duplicate JSON keys, nonstandard non-finite numbers, embedded CSV end markers, trailing garbage, and unclosed quotes at EOF. A failed analysis preserves inputs and diagnostics. The analyzer publishes tables, JSON, and plots only after generation succeeds, which also prevents metrics tables from surviving a late plotting failure. [Rejection evidence](results/rejections.json)
 
-独立代码审查发现的 CSV 尾部截断和后期失败发布问题已修正，并进一步启用严格 CSV 引号检查；对应负例均先复现失败再修正。复查无剩余重要问题。
+Independent code review led to fixes for CSV truncation at the end marker and premature publication on late failure, and stricter CSV quote handling. The corresponding regression tests reproduced the failures before the fixes. Follow-up review found no remaining material issues.
 
-## 验证边界与遗留问题
+## Verification Scope and Known Limitations
 
-- 硬件时间是钩子间观测值，不是精确硬件切换或纯用户态执行时间；统计人群仅本次实验子树。
-- 上下文切换字段为进程与调度器之间的边数，重新选回同一 PID 也计数；PREEMPT 单独列出，不混作 PID 替换次数。
-- 轨迹生命周期从成功 fork 发布前的逻辑 CREATE 到 ZOMBIE，和 Phase 1 的令牌/收集区间不同。
-- 吞吐保留原始时间单位，CPU 份额不是整机利用率，未观察区间不能自动视为整机 idle。
-- 三次重复只用于本阶段验证，正式跨算法统计留到 Phase 4–5；多 CPU、LLM 均未实施。
-- 本阶段没有重复 75 项上游完整测试：未改 native 源码，源码 SHA-256 已与 Phase 2 回归版本逐文件核对，证据见 [native-source-check.json](results/native-source-check.json)。完整新宿主测试仍重跑既有真实 QEMU 集成；新采集再次验证了 Phase 2 API、小样例、负载和溢出。
-- Phase 0 的单 CPU 日志 crash 限制保留，未改成通过；现有用户文件与暂存区未改动，未提交或推送。
+- Hardware counts measure between trace hooks and include both user and kernel time. The statistical population is limited to the experiment's process subtree.
+- The context switch count covers edges between the process and scheduler, including when the scheduler selects the same PID again. PREEMPT is reported separately from PID changes.
+- A trace lifecycle starts at logical CREATE before a successful fork publishes the child and ends at ZOMBIE. Phase 1 uses a separate interval from the start token through collection.
+- Throughput uses the original count units, and CPU shares apply to the observed process population. System utilization and idle state during unobserved intervals are outside the measurements.
+- The three repetitions support phase validation. Formal cross-policy analysis was deferred to Phases 4–5. Multi-CPU and LLM work fell outside this phase.
+- The full 75-test upstream suite was last run in Phase 2. Phase 3 kept the native source intact and verified its SHA-256 hashes file by file against that regression version. The full new host suite reran the existing real QEMU integration tests, and fresh collection verified the Phase 2 API, pilot, workloads, and overflow handling again. [Native-source check](results/native-source-check.json)
+- The Phase 0 single-CPU tracing crash limitation remains open. The original Phase 3 work preserved the user's existing and staged files and ended without a commit or push.
 
-下一阶段先明确优先级范围、方向、默认值、继承、同级轮转、抢占与饥饿处理规则，再实现并使用同一指标口径比较。
+The next phase specifies the priority range and ordering, default, inheritance, round-robin tie handling, preemption, and starvation rules before implementing them and comparing policies with the same metrics.

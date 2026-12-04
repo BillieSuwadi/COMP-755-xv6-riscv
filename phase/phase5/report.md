@@ -1,37 +1,37 @@
-# Phase 5 重复对比实验与评测报告
+# Phase 5 Repeated Comparison and Evaluation Report
 
-[运行与目录](README.md) · [实验协议](design.md) · [逐次结果](results/comparison.csv) · [统计表](results/statistics.csv) · [复算证据](results/audit.json)
+[Run instructions](README.md) · [Experiment protocol](design.md) · [Per-run results](results/comparison.csv) · [Statistics](results/statistics.csv) · [Recalculation evidence](results/audit.json)
 
-## 验收结论
+## Acceptance Results
 
-**Phase5在CPUS=1范围内完成既定目标。** 保持Phase4内核、用户负载与调度算法不变，完成五场景×两策略×六次，共60次有效测量、30对；每个场景恰好三次RR先、三次Priority先。10027条事件均完整，dropped=0；240个完整目标包含180个worker观测。180不是独立实验样本数，每组统计的n=6。
+**Phase 5 met its acceptance goals on a single CPU (`CPUS=1`).** It retained the Phase 4 kernel, workloads, and scheduling algorithms and completed 60 valid measurements in 30 matched pairs across five scenarios and two policies. Each scenario ran round-robin (RR) first three times and static priority first three times. The traces contain 10,027 events with `dropped=0`. The 240 complete traced targets include 180 worker observations. The independent sample size is six runs per group (`n=6`).
 
-平均等待改善与低优先级尾部恶化同时出现；不能据此宣称Priority在所有负载下更好。
+Mean wait decreased in some scenarios while low-priority tail waits increased. The performance of static priority depended on the workload.
 
-## 条件与版本
+## Conditions and Version
 
-最终正式批次：`20261118T225119Z-3758ce93`；测量区间UTC 2026-11-18 22:52:24至22:56:09（美国东部同日17:52至17:56）。
+The final formal batch, `20261118T225119Z-3758ce93`, ran on 2026-11-18 from 22:52:24 to 22:56:09 UTC (17:52 to 17:56 US Eastern time).
 
 ```sh
 python3 phase/phase5/scripts/run.py --preflight-tests
 ```
 
-- 同一Phase4 native源码冻结副本，两策略预先分别构建；源码SHA-256与Phase4最终结果逐项一致，启动后实际检查策略/API。
-- 五场景/参数/优先级向量不变，固定seed20261118；逐轮打乱场景，同一场景/轮次的两策略相邻，起始策略交替；[order.json](results/order.json)事前保存。
-- 每策略一个排除统计的rehearsal；每次正式运行新QEMU、恢复相同pristine fs.img，两策略及全部单次的初始磁盘哈希一致。rehearsal不是guest热缓存。
-- 持有workspace独占锁，先测试、构建/API/rehearsal，再串行采集；每次间隔0.25秒。采集期间没有另跑测试/编译，原始控制台亦未发现编译器调用。
-- [metadata.json](results/metadata.json)记录UTC、工具版本、内核/磁盘/源码哈希。采集结束后源码一致性检查通过；[源包](results/tested-source.tar.gz)与[清单](results/source-bundle.json)保存实际未提交版本，不能只凭HEAD复现。
-- [attempts.csv](results/attempts.csv)保留全部60条计划：valid60、failed0、not_started0，无自动重试或按性能剔除。
+- Both policies were built in advance from the same frozen Phase 4 native sources. Each source SHA-256 matched the final Phase 4 results, and the running policy and API were checked after boot.
+- The same five scenarios, parameters, and priority vectors were used, with fixed seed 20261118. The scenario order was shuffled each round. The two policies for each scenario and round ran consecutively, and the starting policy alternated. The order was saved in advance. [Run order](results/order.json)
+- Each policy ran one rehearsal excluded from the statistics. Every formal run started a fresh QEMU instance and restored the same pristine `fs.img`. The initial disk hashes matched across both policies and all runs, so the measurement guests started cold.
+- The runner held an exclusive workspace lock for testing, builds, API checks, rehearsals, and serial collection. Runs were spaced 0.25 seconds apart. During collection, the team ran no other tests or builds, and the raw console logs showed no compiler calls.
+- The metadata records UTC timestamps, tool versions, and kernel, disk, and source hashes. The source consistency check passed after collection. The source bundle and manifest identify the uncommitted version used for the experiment. [Metadata](results/metadata.json) · [Source bundle](results/tested-source.tar.gz) · [Source manifest](results/source-bundle.json)
+- The attempt ledger retains all 60 planned entries, with 60 `valid`, 0 `failed`, and 0 `not_started`. The runner made no automatic retries or performance-based exclusions. [Attempt ledger](results/attempts.csv)
 
-宿主共2160次抽样，未观察到额外的可见qemu-system-riscv64；监控错误0。load1范围1.3091–3.8115，均值1.7807；/proc/stat抽样busy比例范围0–0.5258。它们是描述性记录，不表示物理主机空闲，也未用于筛掉较慢样本。当前检测只识别RV64 QEMU，可见PID namespace以外、riscv32或其他宿主负载仍是限制。
+Across 2,160 samples, host monitoring observed no other visible `qemu-system-riscv64` instances and recorded zero monitoring errors. The 1-minute load average ranged from 1.3091 to 3.8115, with a mean of 1.7807. The busy fraction sampled from `/proc/stat` ranged from 0 to 0.5258. These values describe the sampled environment and were recorded without filtering slow runs. Detection covers visible RV64 QEMU instances. Processes outside the visible PID namespace, RISC-V 32-bit QEMU instances, and other host workloads limit what can be inferred about physical host activity.
 
-## 怎样读统计
+## How to Read the Statistics
 
-每次先汇总本次worker，再对同一场景/策略的六个运行值求均值、中位数、样本标准差(ddof=1)、最小/最大；所有这些字段均保留在statistics.csv。下表的“±”是样本标准差，**不是置信区间**；时间单位均为**百万原始RISC-V time CSR计数，不是秒**。ticks也完整保存在逐次/逐进程表中。
+The analysis first aggregates workers within each run, then calculates the mean, median, sample standard deviation (`ddof=1`), minimum, and maximum across six runs for every scenario and policy. All fields are in `statistics.csv`. In the tables below, ± gives the sample standard deviation to describe variation across runs. Time is in **millions of raw RISC-V time CSR counts**. Per-run and per-process tables also retain tick counts.
 
-### 平均等待的重复结果
+### Mean Wait Across Repeated Runs
 
-| 场景 | RR均值±标准差 | RR六次范围 | Priority均值±标准差 | Priority六次范围 |
+| Scenario | RR mean ± SD | RR six-run range | Static priority mean ± SD | Static priority six-run range |
 | --- | --- | --- | --- | --- |
 | equal | 10.158660 ± 0.091244 | 10.095637–10.336295 | 10.310700 ± 0.306104 | 10.146090–10.934080 |
 | cpu | 10.172031 ± 0.062577 | 10.096369–10.250165 | 5.160962 ± 0.052149 | 5.100765–5.226709 |
@@ -39,25 +39,25 @@ python3 phase/phase5/scripts/run.py --preflight-tests
 | mixed | 8.836798 ± 0.217592 | 8.648269–9.204014 | 6.042003 ± 0.063405 | 5.945828–6.113528 |
 | pressure | 12.243805 ± 0.142979 | 12.119736–12.521636 | 6.213968 ± 0.045522 | 6.143292–6.261996 |
 
-### 周转与最长等待
+### Turnaround and Longest Ready Wait
 
-周转列是六次worker平均周转的均值。最长等待列是“每次运行的最大worker就绪区间”的六次均值；括号是六次中的峰值，不能与累计等待混为一谈。
+The turnaround columns average each run's mean worker turnaround across six runs. The longest ready wait columns average the longest continuous worker ready interval from each run. Parentheses give the highest such interval across the six runs. Cumulative wait sums separate ready intervals.
 
-| 场景 | RR平均周转 | Priority平均周转 | RR最长等待：均值（峰值） | Priority最长等待：均值（峰值） |
+| Scenario | RR mean turnaround | Static priority mean turnaround | RR longest ready wait, mean (peak) | Static priority longest ready wait, mean (peak) |
 | --- | --- | --- | --- | --- |
-| equal | 15.304847 | 15.536169 | 2.009485（2.031842） | 2.005412（2.007016） |
-| cpu | 15.346436 | 10.351669 | 2.005080（2.005485） | 10.314487（10.490366） |
-| sleep | 19.543335 | 19.489117 | 0.022331（0.028339） | 0.021607（0.023112） |
-| mixed | 27.447526 | 27.524348 | 1.443579（1.473811） | 11.924587（12.136945） |
-| pressure | 24.615659 | 18.585666 | 1.002966（1.003322） | 12.403178（12.497792） |
+| equal | 15.304847 | 15.536169 | 2.009485 (2.031842) | 2.005412 (2.007016) |
+| cpu | 15.346436 | 10.351669 | 2.005080 (2.005485) | 10.314487 (10.490366) |
+| sleep | 19.543335 | 19.489117 | 0.022331 (0.028339) | 0.021607 (0.023112) |
+| mixed | 27.447526 | 27.524348 | 1.443579 (1.473811) | 11.924587 (12.136945) |
+| pressure | 24.615659 | 18.585666 | 1.002966 (1.003322) | 12.403178 (12.497792) |
 
-cpu和pressure平均等待/周转明显下降；mixed平均等待下降，但平均周转没有同步改善。equal存在波动，sleep的等待本身很小；不凭六次样本作统计显著性或普遍性能优越性声明。所有观测值，包括equal的较慢运行，都保留在表与图中。
+Mean waits and turnaround fell in the CPU and pressure scenarios. In the mixed scenario, mean wait fell and mean turnaround was slightly higher. The equal-priority scenario varied across runs, and waits in the sleep scenario were small under both policies. These six-run comparisons are descriptive, with statistical significance and general performance outside the scope of the analysis. The tables and plots retain every run, including the slower equal-priority run.
 
-### 配对差值与优先级代价
+### Paired Differences and Costs by Priority
 
-[paired_differences.csv](results/paired_differences.csv)按相同场景/轮次计算PRIORITY−RR；负值表示该指标下降。[paired_statistics.csv](results/paired_statistics.csv)保存六对差值的分布。
+Subtract RR from static priority (`PRIORITY−RR`) for matching scenarios and rounds. A negative value indicates a decrease in the metric. The paired statistics describe the distribution of six differences per scenario. [Paired differences](results/paired_differences.csv) · [Paired statistics](results/paired_statistics.csv)
 
-| 场景 | 平均等待差值：均值±标准差 | 最长等待差值均值 |
+| Scenario | Mean wait difference, mean ± SD | Mean difference in longest ready wait |
 | --- | --- | --- |
 | equal | +0.152040 ± 0.346986 | −0.004074 |
 | cpu | −5.011069 ± 0.064272 | +8.309407 |
@@ -65,25 +65,25 @@ cpu和pressure平均等待/周转明显下降；mixed平均等待下降，但平
 | mixed | −2.794795 ± 0.187826 | +10.481008 |
 | pressure | −6.029837 ± 0.182147 | +11.400212 |
 
-[priority_statistics.csv](results/priority_statistics.csv)先在单次内部按priority/角色分组，再对六次汇总，避免把worker当独立重复。关键示例：
+The priority statistics group workers by priority and role within each run before aggregating across the six independent runs. Selected groups are shown below. [Statistics by priority](results/priority_statistics.csv)
 
-| 场景/worker | RR累计等待均值 | Priority累计等待均值 | RR单次最长等待均值 | Priority单次最长等待均值 |
+| Scenario / worker | RR mean cumulative wait | Static priority mean cumulative wait | RR mean longest ready wait | Static priority mean longest ready wait |
 | --- | --- | --- | --- | --- |
-| cpu / priority4 | 10.031624 | 0.011250 | 2.005080 | 0.007332 |
-| cpu / priority28 | 10.304050 | 10.326641 | 2.004408 | 10.314487 |
-| pressure / priority0 | 12.116158 | 0.011997 | 1.002937 | 0.004472 |
-| pressure / priority31 | 12.371452 | 12.415939 | 1.002596 | 12.403178 |
-| mixed / priority24 sleep | 11.311412 | 16.098260 | 1.443579 | 11.924587 |
+| cpu / priority 4 | 10.031624 | 0.011250 | 2.005080 | 0.007332 |
+| cpu / priority 28 | 10.304050 | 10.326641 | 2.004408 | 10.314487 |
+| pressure / priority 0 | 12.116158 | 0.011997 | 1.002937 | 0.004472 |
+| pressure / priority 31 | 12.371452 | 12.415939 | 1.002596 | 12.403178 |
+| mixed / priority 24 sleep | 11.311412 | 16.098260 | 1.443579 | 11.924587 |
 
-低者可能累计等待接近，但等待被集中成更长的一段；混合场景中的低优先级sleep worker连累计等待也增加。压力案例最终完成，只支持有限推迟与饥饿风险的观察，不证明持续高优先级负载下无饥饿。
+For a low-priority worker, similar cumulative waits can contain very different longest continuous waits. The low-priority sleep worker in the mixed scenario also waited longer in total. The pressure workload completed after showing finite postponement. Starvation risk under sustained high-priority work remains an open question.
 
-## 响应、唤醒与其他指标
+## Response, Wakeups, and Other Metrics
 
-沿用Phase3：response=首次RUN−CREATE，常发生在worker设置优先级之前，所以只表示生命周期启动响应。runtime来自RUNNING记录区间，包含内核/记录开销，不是纯用户CPU时间；上下文边数为dispatch+deschedule，自身重新调度也计数。
+As in Phase 3, response is the first RUN minus CREATE. It measures startup and often precedes the worker's priority setting. Runtime comes from recorded RUNNING intervals and includes kernel and tracing overhead. The context-switch edge count adds dispatch and deschedule edges, including when the same process is selected again.
 
-本阶段配对1792个worker WAKE→下次RUN区间。先对每次运行的全部被观察唤醒区间求均值，再跨六次运行统计；同一运行的多个唤醒不是额外独立实验样本。没有WAKE应为null，本批所有分组均有观测。
+This phase paired 1,792 worker WAKE-to-next-RUN intervals. The analysis averages the observed intervals within each run before calculating statistics across six independent runs. Runs with no WAKE observations would record `null`. Every group in this batch had observations.
 
-| 场景 | RR运行内平均WAKE延迟的六次均值 | Priority对应均值 |
+| Scenario | RR mean of six per-run WAKE delays | Static priority mean of six per-run WAKE delays |
 | --- | --- | --- |
 | equal | 0.599083 | 0.640071 |
 | cpu | 0.639384 | 5.149431 |
@@ -91,39 +91,39 @@ cpu和pressure平均等待/周转明显下降；mixed平均等待下降，但平
 | mixed | 0.257825 | 0.268557 |
 | pressure | 0.235841 | 6.202393 |
 
-这些WAKE包含启动gate、pause及其他内核等待；cpu/pressure的较长值主要可从gate释放后的就绪等待理解，**不能解释为纯I/O或交互响应基准**。[wake_delays.csv](results/wake_delays.csv)记录每次配对的PID、sequence、原因和两套单位。
+WAKE events include startup gates, pauses, and other kernel waits. The longer CPU and pressure delays primarily reflect ready time after gate release. The delays cover several mechanisms, so direct I/O or interactive responsiveness benchmarks would require separate measurements. The wake-delay table records PID, sequence, reason, and both time units for every pair. [WAKE delays](results/wake_delays.csv)
 
-份额、Jain、吞吐与切换边数在comparison/process_metrics表中齐全。固定工作最终均完成，CPU/pressure全生命周期Jain接近1；这不证明中途公平。吞吐使用worker窗口与原始计数，不能直接称“每秒吞吐”。
+The comparison and process-metrics tables contain shares, Jain's index, throughput, and context-switch edge counts. All fixed work eventually completed. For the CPU and pressure scenarios, Jain's index over the full lifecycle was close to 1, reflecting cumulative allocation across the entire run. Assessing fairness during the run requires timing individual allocations. Throughput uses the worker observation window and raw counts. A clock conversion is required to express throughput per second.
 
-## 图表与逐条证据
+## Charts and Trace Evidence
 
-- [平均等待分布](results/waiting-distribution.png)：每个点是一个独立运行，箱线显示中位数/分布，六次全部可见。
-- [周转分布](results/turnaround-distribution.png)、[最长等待分布](results/max-ready-wait-distribution.png)、[WAKE延迟分布](results/wake-delay-distribution.png)。
-- 时间线使用预先指定的第一轮，绿色RUNNING、橙色RUNNABLE、灰色SLEEPING、蓝色USED；控制器排除，命令进程另列。
+- Each point represents one independent run. The box plots show the median and distribution, with all six measurements visible. [Mean wait distribution](results/waiting-distribution.png)
+- [Turnaround distribution](results/turnaround-distribution.png) · [Longest ready wait distribution](results/max-ready-wait-distribution.png) · [WAKE delay distribution](results/wake-delay-distribution.png)
+- The timelines use the first round, selected in advance. Green marks RUNNING, orange RUNNABLE, gray SLEEPING, and blue USED. The controller is excluded, and the command process appears separately.
 
-| 场景 | RR | Priority |
+| Scenario | RR | Static priority |
 | --- | --- | --- |
-| equal | [时间线](results/equal-RR-timeline.png) | [时间线](results/equal-PRIORITY-timeline.png) |
-| cpu | [时间线](results/cpu-RR-timeline.png) | [时间线](results/cpu-PRIORITY-timeline.png) |
-| sleep | [时间线](results/sleep-RR-timeline.png) | [时间线](results/sleep-PRIORITY-timeline.png) |
-| mixed | [时间线](results/mixed-RR-timeline.png) | [时间线](results/mixed-PRIORITY-timeline.png) |
-| pressure | [时间线](results/pressure-RR-timeline.png) | [时间线](results/pressure-PRIORITY-timeline.png) |
+| equal | [Timeline](results/equal-RR-timeline.png) | [Timeline](results/equal-PRIORITY-timeline.png) |
+| cpu | [Timeline](results/cpu-RR-timeline.png) | [Timeline](results/cpu-PRIORITY-timeline.png) |
+| sleep | [Timeline](results/sleep-RR-timeline.png) | [Timeline](results/sleep-PRIORITY-timeline.png) |
+| mixed | [Timeline](results/mixed-RR-timeline.png) | [Timeline](results/mixed-PRIORITY-timeline.png) |
+| pressure | [Timeline](results/pressure-RR-timeline.png) | [Timeline](results/pressure-PRIORITY-timeline.png) |
 
-同目录有全部SVG。CSV在[trials/](results/trials/)，具体sequence/PID与timer后重选高者的核对见[manual-check.md](results/manual-check.md)。
+The same directory contains SVG versions of all charts. Trace CSVs are in the trials directory. The manual checks give sequences and PIDs, including the selection of the same high-priority process after timer preemption. [Trial files](results/trials/) · [Manual checks](results/manual-check.md)
 
-## 测试、审查与复算
+## Testing, Review, and Recalculation
 
-- 最终批次采集前，完整56项测试全部通过，包含真实QEMU集成及Phase5新增17项；[日志](results/preflight-tests.log)。
-- 两策略schedtest/tracetest与各一份排除统计的rehearsal通过。60份正常轨迹均验证序号/状态/单CPU排他性、完整目标/优先级、配置/角色/计算校验值和分区恒等式。
-- 两策略共3481次候选集合检查：其中1778次Priority严格优先选择检查，1703次RR检查允许忽略优先级；另有181次受控同级轮转核对，未发现违规。
-- 独立只读审查发现5项Important，已用6个回归测试先复现、再修正；修正内容为preflight锁、失败账本/后处理状态、startup host身份及源包测试依赖。没有修改native或指标定义。剩余minor为只检测RV64 QEMU，已明确范围。
-- 修正后重新完整测试和正式采集。本报告只使用最终六次，不与首批混合。[history/pre-review](results/history/pre-review/)保留首批元数据、60条账本、汇总与源包；完整原始首批仍在runs/20261118T224333Z-5c590984。选择最终批次基于工具修正，并非性能结果。
-- 采集后作者对全部60份原始输出与CSV/meta/身份/优先级/规则/metrics逐份复算，独立重算均值、中位数、样本标准差、范围与配对差值，全部一致；源包内容哈希和240个目标的time/ticks分区恒等式通过。见[audit.json](results/audit.json)和可重复执行的[审计脚本](results/post-capture-audit.py)。审查时尚未完成的正式结果/报告由本次核对覆盖，保留证据便于复查。
+- Before final capture, all 56 tests passed, including real QEMU integration and 17 new Phase 5 tests. [Preflight test log](results/preflight-tests.log)
+- Both policies passed `schedtest` and `tracetest`, and each completed a rehearsal excluded from the statistics. All 60 valid traces passed checks for sequences and states, single-CPU exclusivity, complete targets and priorities, configuration, roles, checksums from computation, and partition identities.
+- Across both policies, there were 3,481 candidate-set checks, including 1,778 strict priority selection checks and 1,703 RR checks in which priorities could be ignored. Another 181 controlled checks covered round-robin selection among ties. No rule violations were found.
+- An independent read-only review found 5 Important issues. Six regression tests reproduced the issues before fixes to preflight locking, the failure ledger and post-processing status, startup host identity, and source bundle dependencies for tests. The fixes preserved native sources and metric definitions. The remaining minor finding concerned detection limited to RV64 QEMU, which is documented above.
+- After the fixes, the full suite and formal capture ran again. The final report uses the six runs per group from the final batch. The first batch's metadata, 60-entry ledger, summaries, and source bundle were preserved, and its full raw output remains in `runs/20261118T224333Z-5c590984`. The final batch was selected because the tools had been fixed, independent of measured performance. [Pre-review archive](results/history/pre-review/)
+- After capture, the author recalculated and checked all 60 raw outputs against CSVs, metadata, identities, priorities, rules, and metrics. Independent calculations matched the reported means, medians, sample standard deviations, ranges, and paired differences. The source bundle hashes and the time and tick partition identities for all 240 targets passed. This audit covered the formal results and report that were incomplete during review and retained the checkable evidence. [Recalculation audit](results/audit.json) · [Audit script](results/post-capture-audit.py)
 
-Phase4已完成的RR/Priority完整75项上游测试仍是native回归证据；本阶段native哈希完全一致，**没有将它写成Phase5新跑的75项**。最终批次的新鲜证据是56项回归、两策略API和60次正常负载。
+The complete set of 75 upstream xv6 user tests for RR and static priority passed in Phase 4 and provides native regression evidence because Phase 5 used identical native sources. Phase 5's final batch added a fresh run of 56 regression tests, API checks for both policies, and 60 valid workload measurements.
 
-## 保留的限制
+## Limitations
 
-CPUS=1、五个固定负载、单台Ubuntu/QEMU环境、每组六次，不能外推多CPU或所有交互负载；无aging，未实现防饥饿；原始时间单位、记录开销、可见宿主范围均限制解释。原版RWX链接警告与Phase0单CPU日志crash触发限制仍保留，没有在本阶段被标成解决。
+Acceptance covers `CPUS=1`, five fixed workloads, one Ubuntu/QEMU environment, and six runs per group. Scaling to multiple CPUs or other interactive workloads requires separate tests. The scheduling implementation in this phase uses static priorities without aging or starvation prevention. Raw time units, tracing overhead, and host process visibility also limit interpretation. The upstream RWX linker warning and the Phase 0 single-CPU logging crash trigger limitation remain open.
 
-源码、用户原有编辑和暂存区保留；本阶段未提交或推送。Phase6/7可选工作未启动。
+At the close of Phase 5, the source, the user's existing edits, and their staging area were preserved. The work at that point had not been committed or pushed, and optional Phase 6 and Phase 7 work had not yet started.

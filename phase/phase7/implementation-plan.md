@@ -1,12 +1,12 @@
-# Phase7 Implementation Plan
+# Phase 7 Implementation Plan
 
-**Goal** 验证 aging 是否缓解静态优先级的长等待，并量化代价。
+**Goal** Verify whether aging reduces long waits under static priority scheduling and quantify the costs.
 
-**Spec** [实验方法](design.md)。
+[Experiment method](design.md)
 
-- [x] 在内核实现就绪 tick、有效优先级和独立 AGING 构建选项。
-- [x] 扩展轨迹规则复算、三策略顺序和配对汇总，保留历史数据读取。
-- [x] 运行宿主测试、三个策略的接口和上游测试。
-- [x] 采集 90 份轨迹，比较低优先级尾部和高优先级代价，复核并归档。
+- [x] Implement ready ticks, effective priority, and a separate `AGING` build option in the kernel.
+- [x] Extend trace rule checks, ordering for three policies, and paired summaries while retaining support for historical data.
+- [x] Run the host tests, API checks for all three policies, and upstream xv6 user tests.
+- [x] Collect 90 traces, compare low-priority tail waits and high-priority costs, then verify and archive the results.
 
-正式批次 90/90，三策略各通过 75 项上游测试。审查修正后的 65 项宿主测试和全轨迹复算通过。见[报告](report.md)。
+The formal batch completed 90 of 90 runs, and each policy passed 75 upstream xv6 user tests. After review fixes, all 65 host tests passed and recalculation succeeded across all traces. [Report](report.md)

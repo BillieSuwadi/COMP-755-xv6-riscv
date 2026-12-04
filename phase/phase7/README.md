@@ -1,28 +1,28 @@
-# Phase7 优先级老化
+# Phase 7 Priority Aging
 
-已完成 90 次有效测量和三个策略的完整上游回归。结论、图表与取舍见[实验报告](report.md)。
+The experiment completed 90 valid measurements and the full upstream xv6 user tests for all three policies. The report presents the results, charts, and trade-offs. [Experiment report](report.md)
 
-本阶段比较 RR、静态 Priority 和 Priority + aging。老化按连续就绪 tick 推导有效优先级，每 tick 提升四级，最低为 0。每次进入就绪状态从头计时。调度接口继续查询基础优先级。适用范围为 `CPUS=1`。 [设计](design.md) · [实施清单](implementation-plan.md)
+This phase compares round-robin (RR), static priority, and priority with aging on a single CPU (`CPUS=1`). Aging improves effective priority by four levels for each consecutive ready tick, up to priority 0. The timer restarts each time a process becomes ready. The scheduling API continues to report the base priority. [Design](design.md) · [Implementation checklist](implementation-plan.md)
 
-在仓库根目录运行下列命令。宿主测试、三个策略的上游用户测试和接口检查结束后，脚本在隔离源码副本上连续启动 90 次 QEMU。每批运行写入独立的 `runs/` 子目录。
+Run the following command from the repository root. After the host tests, upstream xv6 user tests for all three policies, and API checks finish, the script starts 90 QEMU instances in sequence from an isolated source copy. Each batch writes to its own subdirectory under `runs/`.
 
 ```sh
 python3 phase/phase7/scripts/run.py
 ```
 
-手工查看 aging 的启动方式如下。省略策略时沿用 Makefile 的 RR 默认值。
+Use the following command to start aging manually. The Makefile defaults to RR when the policy is omitted.
 
 ```sh
 make CPUS=1 SCHED_POLICY=AGING qemu
 ```
 
-完整回归需要当前项目的 Git checkout 和历史归档。若在新 checkout 中还原采集源包，还需复制 Phase4 的 `results/tested-source.tar.gz` 和 `results/source-bundle.json`，以及 Phase5 的 `results/`。这些历史文件分别供冻结的 Phase5 回归和 Phase6 输入校验使用。复制历史归档和配置后，按同一命令重新运行即可。
+The full regression suite requires a Git checkout of this project and the historical archives. To restore the capture source bundle in a fresh checkout, also copy Phase 4's `results/tested-source.tar.gz` and `results/source-bundle.json`, plus Phase 5's `results/`. The frozen Phase 5 regression tests use the Phase 4 files, and the Phase 6 input checks use the Phase 5 results. Once the archives and configuration are in place, rerun the same command.
 
-可以直接用仓库中的 `results/` 重算正式批次，将输出写到尚未创建的目录，无需启动 QEMU。核对脚本校验轨迹、统计、构建来源和上游日志。
+You can recalculate the formal batch directly from the repository's `results/` without starting QEMU. Choose an output directory that does not exist yet. The audit verifies traces, statistics, build provenance, and upstream test logs.
 
 ```sh
 python3 phase/phase7/reanalyze.py "$PWD" phase/phase7/results phase/phase7/runs/offline-replay
 python3 phase/phase7/audit.py "$PWD" phase/phase7/runs/offline-replay
 ```
 
-返回[阶段总览](../README.md)。
+[Back to the phase overview](../README.md)

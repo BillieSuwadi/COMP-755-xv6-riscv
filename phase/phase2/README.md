@@ -1,41 +1,41 @@
-# Phase 2：调度记录与导出
+# Phase 2: Scheduling Traces and Export
 
-目标：为 Phase 1 负载建立可信的调度轨迹，保留原版 RR 的进程选择规则。详细约定见 [design.md](design.md)，实际结果见 [report.md](report.md)。
+Capture reliable scheduling traces for the Phase 1 workloads while retaining upstream round-robin (RR) process selection. [Design](design.md) · [Verification report](report.md)
 
-历史报告为当时 schema1 的结果。Phase4 已新增兼容的 schema2 与实际优先级记录；当前重跑本入口仍显式使用 RR，输出 schema2。旧数据不改写，新协议见 [Phase4 设计](../phase4/design.md)。
+The historical report records schema 1 results. Phase 4 added compatible schema 2 and records actual priorities. Reruns with the current script still select RR explicitly and now emit schema 2. The original data remains in schema 1. [Phase 4 design](../phase4/design.md)
 
-## 任务与验收
+## Tasks and Acceptance Criteria
 
-- [x] 定义事件、状态、时间单位、序号、实验范围与溢出语义。
-- [x] 最大 8192 条内核缓冲区；满后丢弃新记录并计数，不覆盖前缀。
-- [x] 拥有者控制的清空、开始、停止、信息及分批安全读取接口。
-- [x] 覆盖成功 fork、初次就绪、运行、timer 抢占、真实睡眠、普通/kill 唤醒、退出。
-- [x] 所有锁在 sched/copyout 之前释放，热路径不打印、不动态分配。
-- [x] stop 后用户程序导出 CSV；版本、参数、源码校验和及完整日志归档。
-- [x] 所有权、坏指针、部分 copyout 失败、越界批量、重复控制、重置、拥有者死亡、溢出测试。
-- [x] 手工小样例与三类负载轨迹检查；负载报告的 PID 与创建到退出轨迹交叉核对。
-- [x] 最终重复实验、默认关闭/持续开启 tracing 的完整 usertests 与报告验收（结果见 report）。
+- [x] Define events, states, time units, sequence numbers, experiment scope, and overflow behavior.
+- [x] Bound the kernel buffer to 8192 events. On overflow, count and discard new events, preserving the recorded prefix.
+- [x] Provide owner-controlled reset, start, stop, and information operations, plus safe batched reads.
+- [x] Trace successful fork, initial readiness, running, timer preemption, actual sleep, normal and kill-triggered wakeups, and exit.
+- [x] Release all trace locks before `sched` or `copyout`. Keep logging and dynamic allocation out of the hot path.
+- [x] Export CSV from user space after stopping. Archive the version, parameters, source checksums, and full logs.
+- [x] Test ownership, bad pointers, partial `copyout` failure, out-of-bounds batches, repeated control operations, reset, owner death, and overflow.
+- [x] Manually verify a small example and check traces for all three workloads. Match every workload PID to a complete trace from creation to exit.
+- [x] Complete the final repeated experiments, the full upstream user tests with tracing disabled and continuously enabled, and the acceptance report.
 
-验收标准：正常实验 dropped=0，序号连续、时间不倒退、每个目标的状态链闭合到 EXIT；同一 CPU 不能同时有两个被观察进程为 RUNNING；控制器以 ATTACH 标记既存进程边界。故意溢出必须报告不完整并被正常数据校验拒绝。
+A normal run requires `dropped=0`, consecutive sequence numbers, nondecreasing timestamps, and a state chain that reaches EXIT for every target. At most one observed process may be RUNNING on the same CPU at a time. The controller uses ATTACH to mark the boundary for an existing process. Deliberate overflow must be reported as incomplete, and the normal data validator must reject it.
 
-## 如何运行
+## How to Run
 
-在仓库根目录执行，无需额外 Python 包：
+Run these commands from the repository root with the Python standard library.
 
 ```sh
-# API 测试、小样例、故意溢出和三类负载各三次，CPUS=1
+# Run API tests, a small example, deliberate overflow, and three repetitions of each workload with CPUS=1
 python3 phase/phase2/scripts/run.py
 
-# 再运行 tracing 关闭和开启两种条件下的完整上游 usertests
+# Also run the full upstream usertests suite with tracing disabled and with tracing enabled
 python3 phase/phase2/scripts/run.py --upstream-tests
 
-# 全部新增宿主测试，包括真实 QEMU 集成
+# Run all added host tests, including QEMU integration tests
 python3 -m unittest discover -s tests -v
 ```
 
-使用 [configs/suite.json](configs/suite.json)；可通过 `--config PATH` 更换配置、`--output-root PATH` 更换运行目录。内核、用户程序和测试驱动复制到临时目录构建；不覆盖当前工作区磁盘。每次负载独立启动 QEMU。正常实验容量通常保持 8192，故意溢出测试固定为 4。
+The runner uses the default suite configuration. Use `--config PATH` to choose a different configuration and `--output-root PATH` to change the run directory. The runner copies the kernel, user programs, and test driver into a temporary build directory to preserve the workspace disk image. Each workload run starts a fresh QEMU instance. Normal experiments typically use a capacity of 8192, and the deliberate overflow test uses a capacity of 4. [Default suite](configs/suite.json)
 
-在 xv6 shell 中也可以直接执行：
+These commands also work directly in the xv6 shell.
 
 ```text
 tracetest
@@ -45,51 +45,51 @@ tracebench 8192 schedbench sleep 3 10 200000 2
 tracebench 8192 schedbench mixed 4 20 10000000 2
 ```
 
-`tracebench` 会 clear/start、fork/exec 目标、等待、stop，然后打印元数据与 CSV。目标失败或缓冲区溢出时返回非零；CSV 仍用于排查，不可当作完整测量。启用 tracing 的完整 usertests 通常会溢出，此项仅检查稳定性，不作为完整调度实验，其“上游测试通过”与“轨迹不完整”分别报告。
+`tracebench` clears and starts the trace, uses fork and exec to launch the target, waits, stops tracing, and prints the metadata and CSV. It returns a nonzero status if the target fails or the buffer overflows. The CSV is still available for troubleshooting, and complete measurements require an overflow-free trace. The full upstream user tests typically overflow the buffer when tracing is enabled. That run checks stability and reports the upstream test outcome and trace completeness independently.
 
-## 产物怎么看
+## Reading the Artifacts
 
-每次 `runs/<编号>/` 内：
+Each `runs/<run-id>/` directory contains the following files.
 
-- `metadata.json`、`config.json`：配置、版本、源码和运行工具 SHA-256、通过/失败状态。
-- `build.log`、`console.log`：编译及完整控制台（失败也保留）。
-- `api-tests.log`：内核接口测试结果。
-- `pilot.csv`、`pilot-meta.json`、`pilot-validation.json`：人工核对小样例。
-- `cpu-N.csv`、`sleep-N.csv`、`mixed-N.csv`：每次负载轨迹，旁边有元数据、校验结论和命令日志。
-- `overflow.csv` 及配套 JSON：故意溢出的不完整前缀，不能用于计算指标。
-- `usertests.log`、`usertests-enabled.log`：启用回归选项时生成；上游失败的额外 `test-xv6.out` 会另存 detail 日志。
+- `metadata.json` and `config.json` record the configuration, version, source and runner SHA-256 checksums, and pass or fail status.
+- `build.log` and `console.log` preserve the build output and the full console, including failed runs.
+- `api-tests.log` records the kernel API test results.
+- `pilot.csv`, `pilot-meta.json`, and `pilot-validation.json` describe the small example for manual verification.
+- `cpu-N.csv`, `sleep-N.csv`, and `mixed-N.csv` record the individual workload traces, with corresponding metadata, validation results, and command logs.
+- `overflow.csv` and its accompanying JSON files contain the deliberately incomplete prefix. Metric calculations require a complete trace.
+- `usertests.log` and `usertests-enabled.log` are generated when regression testing is enabled. If upstream tests fail, the runner saves the additional `test-xv6.out` output in a detail log.
 
-`results/` 保存精选证据、汇总 CSV、人工核对表及实现前的 Phase 1 源码快照。新 runs 默认忽略 Git，不自动覆盖精选 results。
+`results/` holds selected evidence, summary CSVs, a manual verification table, and a source snapshot from Phase 1 before tracing was implemented. Git ignores new runs by default, and the runner preserves the selected results.
 
-## 源码位置与读取接口
+## Source Files and Read Interface
 
-| 文件 | 职责 |
+| File | Responsibility |
 | --- | --- |
-| `kernel/trace.h` | 共享 ABI、常量、事件与元数据结构 |
-| `kernel/trace.c` | 缓冲区、session、所有权和三个 syscall |
-| `kernel/proc.c` | 状态转换记录点，RR 选择顺序不变 |
-| `kernel/trap.c` | tick 递增改为锁内原子操作，避免记录时反向获取 tickslock |
-| `user/tracebench.c` | 包装目标并在停止后导出 |
-| `user/tracecase.c` | fork→pause→exit/wait 小样例 |
-| `user/tracetest.c` | 接口与边界测试 |
-| `tools/trace_format.py` | 格式、状态链、完整性与已知目标 PID 检查，不计算指标 |
+| `kernel/trace.h` | Shared ABI, constants, event and metadata structures |
+| `kernel/trace.c` | Buffer, session, ownership, and three system calls |
+| `kernel/proc.c` | State-transition trace hooks, preserving RR selection order |
+| `kernel/trap.c` | Atomic tick increments under the existing lock to avoid acquiring `tickslock` in reverse order during tracing |
+| `user/tracebench.c` | Wrap the target command and export after stopping |
+| `user/tracecase.c` | Small fork → pause → exit/wait example |
+| `user/tracetest.c` | Interface and boundary tests |
+| `tools/trace_format.py` | Validate format, state chains, completeness, and known target PIDs. Metric calculation is outside its scope. |
 
-接口为 `trace_ctl(operation, capacity)`、`trace_info(info*)`、`trace_read(events*, offset, count)`。操作为 CLEAR/START/STOP；必须先 clear 才能 start，active 时不能 clear 或读取事件；info 可在 active 时查询。读取每批最多 8 条，不消耗记录，失败后可重试。拥有者退出自动停止并释放所有权。
+The interfaces are `trace_ctl(operation, capacity)`, `trace_info(info*)`, and `trace_read(events*, offset, count)`. Control operations are CLEAR, START, and STOP. CLEAR must precede START. While active, the session allows information queries but prevents clearing and event reads. Each read returns up to 8 entries without consuming any events, so a failed read can be retried. Exiting automatically stops the trace and releases the owner's claim.
 
-## 如何解读事件
+## Interpreting Events
 
-CSV：`sequence,time,ticks,cpu,pid,ppid,event,old_state,new_state,policy,priority,reason`。
+The CSV columns are `sequence,time,ticks,cpu,pid,ppid,event,old_state,new_state,policy,priority,reason`.
 
-- `sequence` 决定同一会话中的全局顺序；同 tick 的多个事件不是重复记录。
-- `time` 是硬件计数原始单位，`ticks` 是 uptime tick，不能混作相同单位。
-- `SLEEP` 既可能来自程序 pause，也可能来自 exec/管道等内核等待；不能仅凭它推断设备类型。
-- xv6 的 pause(n) 可以每个 timer tick 被唤醒、检查条件后再次睡眠，因此一次 pause 可能对应多组 SLEEP/WAKE。
-- WAKE 的 cpu 是唤醒事件发生的 CPU，不是目标此刻获得 CPU；真正运行由 RUN 表示。
-- CREATE 是成功 fork 发布前的逻辑创建点，不包含内存复制耗时；EXIT 是进入 ZOMBIE 的点，不是开始释放文件的时刻。
-- 控制器以 ATTACH 中途进入，不能用于完整出生到结束指标；目标命令和 worker 必须完整。
+- `sequence` gives the global order within a session. Several distinct events can occur in the same tick.
+- `time` is a raw hardware counter value. `ticks` counts uptime ticks and uses a different unit.
+- SLEEP can come from a program calling `pause` or from a kernel wait during operations such as exec or pipe access. Identifying a device requires additional evidence.
+- In xv6, `pause(n)` can wake on each timer tick, check its condition, and sleep again, so one call can produce several SLEEP/WAKE pairs.
+- The CPU on a WAKE event is the CPU that performed the wakeup. RUN identifies when the target actually begins executing.
+- CREATE marks logical creation just before a successful fork is published, after memory copying. EXIT marks the transition to ZOMBIE, after file cleanup has started.
+- ATTACH marks the point when the controller joins the trace. Full-lifetime metrics require the complete trajectories recorded for target commands and workers.
 
-记录范围是控制器及 start 后 fork 的后代，已有子进程/无关后台进程不追溯附着。未观察到任何目标运行的间隔不能直接解释为整台机器 idle。事件时间是钩子观测点，包含记录开销，不是精确的硬件上下文切换边界。
+The trace covers the controller and descendants forked after START. Existing children and unrelated background processes are outside its scope. The system may be active during intervals with no observed target running. Event timestamps come from the trace hooks and include recording overhead. Exact hardware context-switch boundaries require a different measurement.
 
-本阶段只验收轨迹正确性和运行稳定性。精确指标计算、异常分析与算法比较分别留给 Phase 3、Phase 4–5；Phase 0 的单 CPU 日志 crash 限制仍保留。当前正式验证范围为 CPUS=1，不能据此声称 SMP 已验证。
+This phase accepts trace correctness and runtime stability. Phase 3 covers metric calculation, and Phases 4–5 cover anomaly analysis and algorithm comparisons. The Phase 0 single-CPU crash log limitation remains open. Formal verification covers `CPUS=1`. SMP validation remains pending.
 
-返回[阶段总览](../README.md)。
+[Phase overview](../README.md)

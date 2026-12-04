@@ -1,26 +1,26 @@
-# Phase6 本地 DeepSeek 解读评测
+# Phase 6 Evaluation of Local DeepSeek Interpretation
 
-评测输入来自 Phase5 批次 `20261118T225119Z-3758ce93`，包含五个场景、两种调度策略、每组六次，共 60 次有效的单 CPU 测量。脚本核对 Phase5 的正式批次账本、审计记录和输入哈希，导出带来源、单位和样本数的证据。四道题覆盖调度取舍、定时器抢占和再分派、指标边界及后续实验设计。 [Phase5 报告](../phase5/report.md) · [评测条件](design.md)
+The evaluation used Phase 5 batch `20261118T225119Z-3758ce93`, which includes five scenarios, two scheduling policies, and six runs per group, for 60 valid single-CPU measurements. The script checks the formal Phase 5 attempt ledger, audit records, and input hashes. It exports evidence with sources, units, and sample sizes. Four questions cover scheduling trade-offs, timer preemption and redispatch, limits of the metrics, and follow-up experiment design. [Phase 5 report](../phase5/report.md) · [Evaluation design](design.md)
 
-使用本地 Ollama 0.15.4 和已安装的 `deepseek-r1:70b`。模型为 70.6B、Q4_K_M，完整 digest 记录在模型清单。每种提示各调用一次，采样参数固定为 temperature 0、seed 42，模型输入由测量值、配置和选定轨迹事实组成。时间单位为百万原始 RISC-V time CSR 计数。 [本地模型清单](results/baseline/model.json)
+The evaluation used local Ollama 0.15.4 and the installed `deepseek-r1:70b` model. The model was 70.6B with Q4_K_M quantization, and the manifest records its full digest. Each prompt was run once with temperature 0 and seed 42. Inputs consisted of measurements, configuration, and selected trace facts. Time is measured in millions of raw RISC-V time CSR counts. [Local model manifest](results/baseline/model.json)
 
-首轮使用集中列出的证据。模型回传 12 条引用，数字均匹配，漏掉 4 条必需引用。它正确读出 CPU 平均等待下降与尾部增长，却误读 mixed 尾部。mixed 的最长连续等待均值由 1.443579 增至 11.924587，“资源分配更为平均”也缺少依据。抢占后的同 PID 再分派和任务退出描述基本正确，缺少等待长度及跨轮次的对照。指标边界题漏掉启动响应定义，后续实验题也没有给出能检验低优先级饥饿缓解的判断条件。 [首轮回答](results/baseline/answer.txt) · [引用检查](results/baseline/evaluation.json)
+The first round presented a single evidence list. The model returned 12 citations whose numerical values all matched, and it omitted 4 required citations. It correctly identified the lower mean wait and longer tail wait in the CPU scenario but misread the mixed scenario's tail wait. The mean longest continuous wait in the mixed scenario increased from 1.443579 to 11.924587, and the claim that resources were distributed more evenly lacked evidence. The answer was broadly correct about redispatch of the same PID after preemption and eventual task exit. It omitted the duration of the wait and the comparison across runs. The answer about limits omitted the definition of startup response. The proposed follow-up experiment lacked a criterion for testing whether low-priority starvation was mitigated. [First-round answer](results/baseline/answer.txt) · [Citation check](results/baseline/evaluation.json)
 
-第二轮把每题的证据列在题目下，标明必引项，明确配对符号和指标口径。两个版本的请求、原始返回和评分均保留。该对比每版只观察一次，评测范围限于这组输入和两次回答。
+The second round placed evidence under each question, marked required citations, and clarified the sign of paired differences and the metric definitions. The requests, raw responses, and scores for both versions were retained. Each version ran once, so the comparison covers this input set and these two answers.
 
-| 检查 | 集中证据 | 按题列证据 |
+| Check | Single evidence list | Evidence by question |
 | --- | --- | --- |
-| 数字一致的结构化引用 | 12 | 10 |
-| 漏掉的必引条目 | 4 / 16 | 6 / 16 |
-| tradeoff | CPU 均值与尾部方向正确，mixed 尾部方向错误 | mixed 周转和尾部方向正确，仍漏 mixed 等待和 CPU 周转，未引用 mixed 周转差值 |
-| timeline | 解释了优先级与最终退出，未量化就绪区间 | 抢占、再分派、唤醒和退出的事件序号正确，仍缺等待长度和跨策略统计 |
-| limits | 指出 Jain 与过程公平的区别及 WAKE 的局限，省略启动响应 | 写出两个区间，但无依据地断言启动响应更长，省略纯 I/O 的解释边界 |
-| experiment | 没有可检验的低优先级结果判据 | 提出 aging 和测尾部等待，仍缺静态策略对照、固定负载及可推翻条件 |
+| Structured citations with matching values | 12 | 10 |
+| Required citations omitted | 4 / 16 | 6 / 16 |
+| tradeoff | Correct direction for the CPU scenario's mean and tail, incorrect direction for the mixed tail | Correct directions for mixed turnaround and tail, still omitted mixed wait and CPU turnaround, and omitted the citation for the mixed turnaround difference |
+| timeline | Explained priorities and eventual exit, omitted the duration of the ready interval | Correct event sequences for preemption, redispatch, wake, and exit, still omitted the wait duration and cross-policy statistics |
+| limits | Distinguished Jain's index from fairness during execution and identified the limits of WAKE, omitted startup response | Described both intervals, claimed without evidence that startup response was longer, and omitted the limits on interpreting WAKE as pure I/O |
+| experiment | Omitted a testable criterion for the low-priority outcome | Proposed aging and measuring tail wait, still omitted a static-priority control, a fixed workload, and a falsifiable condition |
 
-第二轮修正了 mixed 尾部的方向，综合引用覆盖反而下降。两轮都未通过综合验收。两轮的全部结构化引用数值均与输入相符，文字部分仍需对照原始证据。 [第二轮回答](results/by-question/answer.txt) · [引用检查](results/by-question/evaluation.json)
+The second round corrected the direction of the mixed tail wait, and overall citation coverage declined. Both rounds fell short of comprehensive acceptance. All structured citation values in both rounds matched the input. Claims in the prose still required review against the original evidence. [Second-round answer](results/by-question/answer.txt) · [Citation check](results/by-question/evaluation.json)
 
-压力轨迹单题使用相同模型和证据，将题数缩为一并在输出格式中要求至少六条引用。模型提交的六条必引证据全部匹配。它解释了高优先级任务被抢占后仍可重新入选，以及低优先级任务最终获得 CPU 的机制。逐行复核显示，第一轮 PID 5 在序号 40 被抢占，41 再次运行，67 退出。PID 6 自序号 37 就绪至 70 运行，持续 12.496044 百万计数，随后在 96 退出。模型把高优先级任务“完成或释放 CPU”写成一般机制，具体这轮可以明确为退出。它在引用里提供了优先级 31 的跨次对照（RR 1.002596，Priority 12.403178），正文省略了这一对照的含义。 [单题回答](results/pressure-timeline/answer.txt) · [六条引用复核](results/pressure-timeline/evaluation.json) · [Phase5 原轨迹](../phase5/results/trials/006-pressure-1-PRIORITY/trace.csv)
+The standalone pressure-trace question used the same model and evidence, with a single question and a minimum of six citations in the output format. All six required citations matched. The answer explained why a high-priority task can be selected again after preemption and how a low-priority task eventually gets CPU time. Line-by-line review showed that in the first run PID 5 was preempted at sequence 40, ran again at 41, and exited at 67. PID 6 was ready from sequence 37 until dispatch at 70, a wait of 12.496044 million counts, and then exited at 96. The model described the general case as the high-priority task completing or releasing the CPU. The trace shows that in this run it exited. The answer cited the comparison across runs for priority 31 (RR 1.002596, static priority 12.403178), but its prose omitted the significance of that difference. [Standalone answer](results/pressure-timeline/answer.txt) · [Six-citation check](results/pressure-timeline/evaluation.json) · [Original Phase 5 trace](../phase5/results/trials/006-pressure-1-PRIORITY/trace.csv)
 
-Phase6 的工具、三次真实模型评测及归档均已完成。单题展示了有证据的局部解读，两个综合回合的质量均低于验收要求。报告可以借用模型对再分派机制的解释，引用和数字应继续回查证据。三次调用分别测试不同提示条件，这组数据只适合判断本次回答。
+The Phase 6 tools, three model calls, and archives are complete. The standalone question demonstrated an interpretation grounded in the trace. Both comprehensive rounds fell below acceptance criteria. The report can draw on the model's explanation of redispatch, with citations and numbers checked against the evidence. The three calls each tested different prompt conditions, so this data supports judging these particular answers.
 
-离线入口生成结构化摘要、提示词和规则解读。服务不可用的测试验证了这些产物仍会保留。完整宿主测试共 60 项通过，其中 4 项覆盖 Phase6，验证归档篡改、错误或缺少引用、未提供的引用和离线行为。Phase5 的 802 个归档文件哈希和 Phase4 native 源码哈希复核一致。 [离线示例](results/pressure-timeline/offline.md) · [测试日志](results/host-tests.log)
+The offline entry point generates a structured summary, a prompt, and a rules-based interpretation. The test for an unavailable service verified that it retains those artifacts. All 60 host tests passed, including 4 Phase 6 tests that cover archive tampering, incorrect or missing citations, citations for evidence outside the provided set, and offline behavior. Rechecking all 802 Phase 5 archive file hashes and the Phase 4 native source hashes found them consistent. [Offline example](results/pressure-timeline/offline.md) · [Test log](results/host-tests.log)
